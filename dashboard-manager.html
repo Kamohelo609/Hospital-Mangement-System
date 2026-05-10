@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore — Manager Dashboard</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<div class="shell">
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="s-mark"><svg viewBox="0 0 24 24"><path d="M12 2C7 2 4 6 4 10c0 5.5 8 12 8 12s8-6.5 8-12c0-4-3-8-8-8z"/><circle cx="12" cy="10" r="3" fill="rgba(255,255,255,.6)"/></svg></div>
+    <div><div class="s-name">MediCore</div><div class="s-sub">Manager</div></div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="navigate('home',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-section">Clinical</div>
+    <div class="nav-item" onclick="navigate('patients',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>Patients</span><span class="nav-badge">10</span>
+    </div>
+    <div class="nav-item" onclick="navigate('appointments',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Appointments</span>
+    </div>
+    <div class="nav-item" onclick="navigate('doctors',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/><path d="M16 14v6M13 17h6" stroke-linecap="round"/></svg>
+      <span>Doctors</span>
+    </div>
+    <div class="nav-item" onclick="navigate('wards',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      <span>Wards & Rooms</span>
+    </div>
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" onclick="navigate('pharmacy',this)">
+      <svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+      <span>Pharmacy</span>
+    </div>
+    <div class="nav-item" onclick="navigate('lab',this)">
+      <svg viewBox="0 0 24 24"><path d="M9 3v11l-5 7h16l-5-7V3"/><path d="M6 3h12"/></svg>
+      <span>Laboratory</span>
+    </div>
+    <div class="nav-item" onclick="navigate('billing',this)">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      <span>Billing</span>
+    </div>
+    <div class="nav-section">Admin</div>
+    <div class="nav-item" onclick="navigate('staff',this)">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>Staff</span>
+    </div>
+    <div class="nav-item" onclick="navigate('reports',this)">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+      <span>Reports</span>
+    </div>
+  </div>
+  <div class="sidebar-footer" id="sidebarUser"></div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <header class="header">
+    <div>
+      <div class="h-title" id="_htitle">Dashboard</div>
+      <div class="h-crumb" id="_hcrumb"></div>
+    </div>
+    <div class="h-right">
+      <div class="h-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35" stroke-linecap="round"/></svg>
+        <input type="text" placeholder="Search patients, staff..." oninput="filterRows('patientBody',this.value,[0,1,3])">
+      </div>
+      <div class="h-btn" onclick="toast('3 new alerts — Emergency load critical')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke-linecap="round"/></svg>
+        <div class="h-dot"></div>
+      </div>
+      <div class="role-tag" style="background:var(--teal-dim);color:var(--teal);border-color:rgba(0,212,200,.3)">
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)"></div>
+        Manager
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══ HOME ══ -->
+    <div class="page active" id="pg-home">
+      <!-- KPI Cards -->
+      <div class="stats-row cols-4">
+        <div class="stat-card">
+          <div class="s-icon" style="background:var(--teal-dim);color:var(--teal)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+          <div><div class="s-lbl">Total Patients</div><div class="s-val">1,284</div><div class="s-sub" style="color:var(--green)">↑ 8.2% this month</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="s-icon" style="background:var(--blue-dim);color:var(--blue)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <div><div class="s-lbl">Appointments Today</div><div class="s-val">47</div><div class="s-sub" style="color:var(--green)">↑ 12 vs yesterday</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="s-icon" style="background:var(--amber-dim);color:var(--amber)"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg></div>
+          <div><div class="s-lbl">Bed Occupancy</div><div class="s-val">89<span style="font-size:14px;color:var(--text3)">/120</span></div><div class="s-sub" style="color:var(--amber)">74% · Near capacity</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="s-icon" style="background:var(--green-dim);color:var(--green)"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+          <div><div class="s-lbl">Revenue Today</div><div class="s-val">$24.8k</div><div class="s-sub" style="color:var(--green)">↑ 3.4% vs last week</div></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <!-- Admissions chart -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">Weekly Admissions</div>
+            <span class="badge b-teal">This Week · 348</span>
+          </div>
+          <div class="card-bd">
+            <div class="bar-chart">
+              <div class="bar-col"><div class="bar-fill" style="height:55%;background:var(--teal);opacity:.45"></div><div class="bar-lbl">Mon</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:78%;background:var(--teal);opacity:.6"></div><div class="bar-lbl">Tue</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:50%;background:var(--teal);opacity:.45"></div><div class="bar-lbl">Wed</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:95%;background:var(--teal)"></div><div class="bar-lbl">Thu</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:65%;background:var(--teal);opacity:.6"></div><div class="bar-lbl">Fri</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:36%;background:var(--teal);opacity:.3"></div><div class="bar-lbl">Sat</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:25%;background:var(--teal);opacity:.25"></div><div class="bar-lbl">Sun</div></div>
+            </div>
+            <div class="divider"></div>
+            <div class="flex items-c justify-b text-sm">
+              <span class="text-muted">Peak day: Thursday</span>
+              <span class="bold" style="color:var(--teal)">+18% vs last week</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's schedule -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">Today's Schedule</div>
+            <button class="btn btn-primary btn-sm" onclick="addApptModal()">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Schedule
+            </button>
+          </div>
+          <div class="card-bd" style="padding-top:12px">
+            <div class="appt a-teal"><div class="appt-time">09:00</div><div class="flex-1"><div class="appt-patient">James Mensah</div><div class="appt-meta">Internal Medicine · Dr. Asante</div></div><span class="badge b-teal">Active</span></div>
+            <div class="appt a-green"><div class="appt-time">10:30</div><div class="flex-1"><div class="appt-patient">Amara Diallo</div><div class="appt-meta">Cardiology · Dr. Chen</div></div><span class="badge b-green">Done</span></div>
+            <div class="appt a-amber"><div class="appt-time">11:45</div><div class="flex-1"><div class="appt-patient">Kweku Boateng</div><div class="appt-meta">Orthopedics · Dr. Ibrahim</div></div><span class="badge b-amber">Waiting</span></div>
+            <div class="appt a-purple"><div class="appt-time">14:00</div><div class="flex-1"><div class="appt-patient">Fatima Nkosi</div><div class="appt-meta">Neurology · Dr. Sharma</div></div><span class="badge b-purple">Upcoming</span></div>
+            <div class="appt a-blue"><div class="appt-time">15:30</div><div class="flex-1"><div class="appt-patient">Samuel Osei</div><div class="appt-meta">Pulmonology · Dr. Asante</div></div><span class="badge b-blue">Upcoming</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="g2 mt-20">
+        <!-- Dept load -->
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Department Load</div><span class="badge b-red">2 Critical</span></div>
+          <div class="card-bd">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div><div class="flex items-c justify-b text-sm mb-8"><span>Emergency</span><span class="bold" style="color:var(--red)">28/30</span></div><div class="prog"><div class="prog-fill" style="width:93%;background:var(--red)"></div></div></div>
+              <div><div class="flex items-c justify-b text-sm mb-8"><span>ICU</span><span class="bold" style="color:var(--amber)">18/25</span></div><div class="prog"><div class="prog-fill" style="width:72%;background:var(--amber)"></div></div></div>
+              <div><div class="flex items-c justify-b text-sm mb-8"><span>Cardiology</span><span class="bold" style="color:var(--teal)">22/35</span></div><div class="prog"><div class="prog-fill" style="width:63%;background:var(--teal)"></div></div></div>
+              <div><div class="flex items-c justify-b text-sm mb-8"><span>Pediatrics</span><span class="bold" style="color:var(--green)">11/30</span></div><div class="prog"><div class="prog-fill" style="width:37%;background:var(--green)"></div></div></div>
+              <div><div class="flex items-c justify-b text-sm mb-8"><span>Orthopedics</span><span class="bold" style="color:var(--blue)">10/20</span></div><div class="prog"><div class="prog-fill" style="width:50%;background:var(--blue)"></div></div></div>
+              <div><div class="flex items-c justify-b text-sm mb-8"><span>Obstetrics</span><span class="bold" style="color:var(--rose)">8/15</span></div><div class="prog"><div class="prog-fill" style="width:53%;background:var(--rose)"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity -->
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Live Activity</div><span style="font-size:11px;color:var(--text3)">Auto-updating</span></div>
+          <div class="card-bd" style="padding-top:8px">
+            <div class="tl">
+              <div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div><div class="tl-text"><b>James Mensah</b> admitted to Ward A-101</div><div class="tl-time">2 min ago</div></div></div>
+              <div class="tl-item"><div class="tl-dot" style="background:var(--teal)"></div><div><div class="tl-text">Lab results ready for <b>Amara Diallo</b> — ECG Abnormal</div><div class="tl-time">15 min ago</div></div></div>
+              <div class="tl-item"><div class="tl-dot" style="background:var(--amber)"></div><div><div class="tl-text">Prescription issued by <b>Dr. Chen</b> — Metformin 500mg</div><div class="tl-time">32 min ago</div></div></div>
+              <div class="tl-item"><div class="tl-dot" style="background:var(--red)"></div><div><div class="tl-text">Emergency admitted — <b>ER-3</b> · Head trauma (CT ordered)</div><div class="tl-time">1 hr ago</div></div></div>
+              <div class="tl-item"><div class="tl-dot" style="background:var(--blue)"></div><div><div class="tl-text">Invoice <b>#INV-2847</b> generated — $2,025 (James Mensah)</div><div class="tl-time">2 hrs ago</div></div></div>
+              <div class="tl-item"><div class="tl-dot" style="background:var(--purple)"></div><div><div class="tl-text"><b>Dr. Ama Mensah</b> checked in — Pediatrics shift started</div><div class="tl-time">3 hrs ago</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /home -->
+
+    <!-- ══ PATIENTS ══ -->
+    <div class="page" id="pg-patients">
+      <div class="flex items-c justify-b mb-20">
+        <div class="h-search" style="max-width:280px">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Search patients..." oninput="filterRows('patientBody',this.value,[0,1,3])">
+        </div>
+        <div class="flex gap-8">
+          <button class="btn btn-ghost btn-sm" onclick="toast('Exporting patient list...')">↓ Export</button>
+          <button class="btn btn-primary btn-sm" onclick="addPatientModal()">+ Add Patient</button>
+        </div>
+      </div>
+      <div class="pills">
+        <button class="pill on" data-v="all" onclick="setPill(this)">All Patients</button>
+        <button class="pill" data-v="admitted" onclick="setPill(this)">Admitted</button>
+        <button class="pill" data-v="outpatient" onclick="setPill(this)">Outpatient</button>
+        <button class="pill" data-v="discharged" onclick="setPill(this)">Discharged</button>
+        <button class="pill" data-v="critical" onclick="setPill(this)">Critical</button>
+      </div>
+      <div class="card card-bd-0">
+        <div class="tbl"><table>
+          <thead><tr><th>Patient</th><th>ID</th><th>Age/Sex</th><th>Department</th><th>Doctor</th><th>Room</th><th>Status</th><th>Admitted</th><th>Actions</th></tr></thead>
+          <tbody id="patientBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══ APPOINTMENTS ══ -->
+    <div class="page" id="pg-appointments">
+      <div class="flex items-c justify-b mb-20">
+        <div class="pills" style="margin-bottom:0">
+          <button class="pill on" onclick="setPill(this)">All</button>
+          <button class="pill" onclick="setPill(this)">Today</button>
+          <button class="pill" onclick="setPill(this)">Upcoming</button>
+          <button class="pill" onclick="setPill(this)">Completed</button>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addApptModal()">+ Schedule</button>
+      </div>
+      <div class="card card-bd-0">
+        <div class="tbl"><table>
+          <thead><tr><th>Patient</th><th>Doctor</th><th>Department</th><th>Date & Time</th><th>Type</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody id="apptBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══ DOCTORS ══ -->
+    <div class="page" id="pg-doctors">
+      <div class="flex items-c justify-b mb-20">
+        <div></div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('Add Doctor',doctorForm(),'Save Doctor',()=>toast('Doctor added successfully'))">+ Add Doctor</button>
+      </div>
+      <div class="g-auto" id="doctorGrid"></div>
+    </div>
+
+    <!-- ══ WARDS ══ -->
+    <div class="page" id="pg-wards">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">Room Map — Ward A</div>
+            <div class="flex gap-8">
+              <span class="badge b-red">Occupied</span>
+              <span class="badge b-green">Free</span>
+              <span class="badge b-amber">Maint.</span>
+            </div>
+          </div>
+          <div class="card-bd">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px">Ground Floor · 24 rooms</div>
+            <div class="room-grid" id="roomGrid"></div>
+            <div class="divider"></div>
+            <div class="flex gap-16 text-sm">
+              <span><span class="bold" style="color:var(--red)">14</span> <span class="text-muted">Occupied</span></span>
+              <span><span class="bold" style="color:var(--green)">8</span> <span class="text-muted">Available</span></span>
+              <span><span class="bold" style="color:var(--amber)">2</span> <span class="text-muted">Maintenance</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="card card-bd-0">
+          <div class="card-hd"><div class="card-title">Admitted Patients</div><span class="badge b-teal">5 Active</span></div>
+          <div class="tbl"><table>
+            <thead><tr><th>Patient</th><th>Room</th><th>Admitted</th><th>Condition</th></tr></thead>
+            <tbody>
+              <tr><td><div class="flex items-c gap-8"><div class="av av-xs av-blue">JM</div>James Mensah</div></td><td class="mono">A-101</td><td>May 5</td><td><span class="badge b-amber">Moderate</span></td></tr>
+              <tr><td><div class="flex items-c gap-8"><div class="av av-xs av-purple">KB</div>Kweku Boateng</div></td><td class="mono">A-105</td><td>May 7</td><td><span class="badge b-green">Stable</span></td></tr>
+              <tr><td><div class="flex items-c gap-8"><div class="av av-xs av-red">FN</div>Fatima Nkosi</div></td><td class="mono">ICU-2</td><td>May 7</td><td><span class="badge b-red">Critical</span></td></tr>
+              <tr><td><div class="flex items-c gap-8"><div class="av av-xs av-amber">SO</div>Samuel Osei</div></td><td class="mono">A-108</td><td>May 8</td><td><span class="badge b-amber">Moderate</span></td></tr>
+              <tr><td><div class="flex items-c gap-8"><div class="av av-xs av-rose">AB</div>Ama Barimah</div></td><td class="mono">B-201</td><td>May 8</td><td><span class="badge b-green">Stable</span></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PHARMACY ══ -->
+    <div class="page" id="pg-pharmacy">
+      <div class="g2">
+        <div>
+          <div class="flex items-c justify-b mb-16">
+            <div style="font-size:15px;font-weight:600;color:var(--text)">Inventory</div>
+            <button class="btn btn-primary btn-sm" onclick="toast('Add medicine form')">+ Add Item</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px" id="medList"></div>
+        </div>
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px">Recent Prescriptions</div>
+          <div class="card card-bd-0">
+            <div class="tbl"><table>
+              <thead><tr><th>Patient</th><th>Medicine</th><th>Dose</th><th>Doctor</th><th>Date</th><th>Status</th></tr></thead>
+              <tbody id="rxBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ LAB ══ -->
+    <div class="page" id="pg-lab">
+      <div class="flex items-c justify-b mb-20">
+        <div class="pills" style="margin-bottom:0">
+          <button class="pill on" onclick="setPill(this)">All</button>
+          <button class="pill" onclick="setPill(this)">Pending</button>
+          <button class="pill" onclick="setPill(this)">Completed</button>
+          <button class="pill" onclick="setPill(this)">Urgent</button>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="toast('Order lab test form')">+ Order Test</button>
+      </div>
+      <div class="card card-bd-0">
+        <div class="tbl"><table>
+          <thead><tr><th>Test ID</th><th>Patient</th><th>Test Type</th><th>Ordered By</th><th>Priority</th><th>Date</th><th>Status</th><th>Result</th></tr></thead>
+          <tbody id="labBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══ BILLING ══ -->
+    <div class="page" id="pg-billing">
+      <div class="g2">
+        <div>
+          <div class="flex items-c justify-b mb-16">
+            <div style="font-size:15px;font-weight:600;color:var(--text)">Invoices</div>
+            <button class="btn btn-primary btn-sm" onclick="toast('New invoice form')">+ New Invoice</button>
+          </div>
+          <div class="card card-bd-0">
+            <div class="tbl"><table>
+              <thead><tr><th>Invoice</th><th>Patient</th><th>Amount</th><th>Status</th><th>Date</th><th></th></tr></thead>
+              <tbody id="invoiceBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px">Invoice Preview</div>
+          <div class="card">
+            <div class="card-bd">
+              <div class="flex items-c justify-b mb-16">
+                <div><div style="font-size:22px;font-weight:700;color:var(--teal);font-family:var(--ff-d)">MEDICORE</div><div class="text-xs text-muted">Hospital Management System</div></div>
+                <div style="text-align:right"><div class="bold" style="font-size:13px;color:var(--text)">INV-2847</div><div class="text-xs text-muted">May 8, 2026</div></div>
+              </div>
+              <div class="divider"></div>
+              <div class="mb-16"><div class="text-xs text-muted">Patient</div><div class="bold" style="font-size:14px">James Mensah</div><div class="text-xs text-muted">P-00142 · Internal Medicine</div></div>
+              <div style="border-bottom:1px solid var(--border);padding:8px 0;display:flex;justify-content:space-between;font-size:13px"><span class="text-2">Consultation</span><span>$150.00</span></div>
+              <div style="border-bottom:1px solid var(--border);padding:8px 0;display:flex;justify-content:space-between;font-size:13px"><span class="text-2">Lab Tests (Blood Panel + Urinalysis)</span><span>$320.00</span></div>
+              <div style="border-bottom:1px solid var(--border);padding:8px 0;display:flex;justify-content:space-between;font-size:13px"><span class="text-2">Ward Charges (3 days)</span><span>$900.00</span></div>
+              <div style="border-bottom:1px solid var(--border);padding:8px 0;display:flex;justify-content:space-between;font-size:13px"><span class="text-2">Medications</span><span>$430.00</span></div>
+              <div style="padding:8px 0;display:flex;justify-content:space-between;font-size:13px"><span class="text-2">Nursing Care</span><span>$225.00</span></div>
+              <div class="divider"></div>
+              <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:var(--text)"><span>Total</span><span style="color:var(--teal)">$2,025.00</span></div>
+              <div class="flex gap-8 mt-16">
+                <button class="btn btn-primary" style="flex:1" onclick="toast('Invoice sent to patient!')">Send Invoice</button>
+                <button class="btn btn-ghost" onclick="toast('Printing...')">Print</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STAFF ══ -->
+    <div class="page" id="pg-staff">
+      <div class="flex items-c justify-b mb-20">
+        <div class="h-search" style="max-width:260px">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Search staff..." oninput="filterRows('staffBody',this.value,[0,1,2])">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="toast('Add staff form')">+ Add Staff</button>
+      </div>
+      <div class="card card-bd-0">
+        <div class="tbl"><table>
+          <thead><tr><th>Name</th><th>Role</th><th>Department</th><th>Shift</th><th>Status</th><th>Contact</th></tr></thead>
+          <tbody id="staffBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══ REPORTS ══ -->
+    <div class="page" id="pg-reports">
+      <div class="g2 mb-20">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Monthly KPIs — May 2026</div></div>
+          <div class="card-bd">
+            <div class="cols-2 stats-row" style="gap:12px;margin-bottom:0">
+              <div style="background:var(--panel);border-radius:12px;padding:16px;border:1px solid var(--border)"><div class="s-lbl">Admissions</div><div class="s-val" style="font-size:22px">1,284</div><div class="s-sub" style="color:var(--green)">↑ 8.2%</div></div>
+              <div style="background:var(--panel);border-radius:12px;padding:16px;border:1px solid var(--border)"><div class="s-lbl">Discharges</div><div class="s-val" style="font-size:22px">1,198</div><div class="s-sub" style="color:var(--green)">↑ 6.1%</div></div>
+              <div style="background:var(--panel);border-radius:12px;padding:16px;border:1px solid var(--border)"><div class="s-lbl">Revenue</div><div class="s-val" style="font-size:22px">$524k</div><div class="s-sub" style="color:var(--green)">↑ 12.4%</div></div>
+              <div style="background:var(--panel);border-radius:12px;padding:16px;border:1px solid var(--border)"><div class="s-lbl">Surgeries</div><div class="s-val" style="font-size:22px">87</div><div class="s-sub" style="color:var(--red)">↓ 2.1%</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Department Performance</div></div>
+          <div class="card-bd" style="display:flex;flex-direction:column;gap:14px">
+            <div class="flex items-c justify-b text-sm"><span class="bold">Emergency</span><div class="flex gap-8 items-c"><span class="text-muted">98 pts</span><span class="badge b-red">High Load</span></div></div>
+            <div class="flex items-c justify-b text-sm"><span class="bold">Cardiology</span><div class="flex gap-8 items-c"><span class="text-muted">210 pts</span><span class="badge b-green">Normal</span></div></div>
+            <div class="flex items-c justify-b text-sm"><span class="bold">Pediatrics</span><div class="flex gap-8 items-c"><span class="text-muted">156 pts</span><span class="badge b-green">Normal</span></div></div>
+            <div class="flex items-c justify-b text-sm"><span class="bold">Orthopedics</span><div class="flex gap-8 items-c"><span class="text-muted">88 pts</span><span class="badge b-blue">Low</span></div></div>
+            <div class="flex items-c justify-b text-sm"><span class="bold">ICU</span><div class="flex gap-8 items-c"><span class="text-muted">34 pts</span><span class="badge b-amber">Moderate</span></div></div>
+            <div class="flex items-c justify-b text-sm"><span class="bold">Neurology</span><div class="flex gap-8 items-c"><span class="text-muted">72 pts</span><span class="badge b-teal">Stable</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Generate Report</div></div>
+        <div class="card-bd">
+          <div class="fg fg-3 mb-16">
+            <div class="form-group"><label class="f-label">Report Type</label><select class="f-ctrl"><option>Monthly Summary</option><option>Patient Admissions</option><option>Financial Report</option><option>Staff Performance</option><option>Lab Analytics</option></select></div>
+            <div class="form-group"><label class="f-label">From</label><input type="date" class="f-ctrl" value="2026-05-01"></div>
+            <div class="form-group"><label class="f-label">To</label><input type="date" class="f-ctrl" value="2026-05-08"></div>
+          </div>
+          <button class="btn btn-primary" onclick="toast('Generating report... Downloading PDF')">Generate & Download PDF</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script src="shared.js"></script>
+<script>
+Session.guard('manager');
+document.getElementById('sidebarUser').innerHTML = renderUser('manager');
+document.getElementById('_hcrumb').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// ── PATIENTS ──
+function renderPatients(){
+  document.getElementById('patientBody').innerHTML = PATIENTS.map(p=>`
+    <tr>
+      <td><div class="flex items-c gap-8"><div class="av av-xs ${p.av}">${p.i}</div><span class="bold">${p.name}</span></div></td>
+      <td class="mono text-xs text-muted">${p.id}</td>
+      <td>${p.age}/${p.g}</td>
+      <td>${p.dept}</td>
+      <td>${p.doctor}</td>
+      <td class="mono">${p.room}</td>
+      <td>${badge(p.status)}</td>
+      <td class="text-muted text-xs">${p.date}</td>
+      <td><div class="flex gap-6">
+        <button class="btn btn-ghost btn-sm" onclick="viewPatient('${p.id}')">View</button>
+        <button class="btn btn-sm" style="background:var(--blue-dim);color:var(--blue);border:1px solid rgba(99,189,255,.25)" onclick="toast('Edit mode opened')">Edit</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function viewPatient(id){
+  const p=PATIENTS.find(x=>x.id===id);
+  openModal('Patient Record — '+p.name,`
+    <div class="flex items-c gap-12 mb-20">
+      <div class="av av-lg ${p.av}">${p.i}</div>
+      <div><div style="font-size:18px;font-weight:700;color:var(--text)">${p.name}</div><div class="text-sm text-muted">${p.id} · ${p.dept}</div></div>
+    </div>
+    <div class="vitals mb-20">
+      <div class="vital-box"><div class="vital-val v-ok">98.6°</div><div class="vital-unit">F</div><div class="vital-lbl">Temp</div></div>
+      <div class="vital-box"><div class="vital-val v-ok">72</div><div class="vital-unit">bpm</div><div class="vital-lbl">Heart Rate</div></div>
+      <div class="vital-box"><div class="vital-val v-warn">128/85</div><div class="vital-unit">mmHg</div><div class="vital-lbl">BP</div></div>
+      <div class="vital-box"><div class="vital-val v-ok">98</div><div class="vital-unit">%</div><div class="vital-lbl">SpO₂</div></div>
+    </div>
+    <div class="fg fg-2 text-sm" style="gap:12px">
+      <div><div class="text-muted text-xs mb-4">Age / Gender</div><div class="bold">${p.age} / ${p.g==='M'?'Male':'Female'}</div></div>
+      <div><div class="text-muted text-xs mb-4">Blood Group</div><div class="bold">${p.blood}</div></div>
+      <div><div class="text-muted text-xs mb-4">Assigned Doctor</div><div class="bold">${p.doctor}</div></div>
+      <div><div class="text-muted text-xs mb-4">Room</div><div class="bold mono">${p.room}</div></div>
+      <div><div class="text-muted text-xs mb-4">Phone</div><div class="bold">${p.phone}</div></div>
+      <div><div class="text-muted text-xs mb-4">Admitted</div><div class="bold">${p.date}</div></div>
+      <div style="grid-column:1/-1"><div class="text-muted text-xs mb-4">Emergency Contact</div><div class="bold">${p.ec}</div></div>
+    </div>`,'Update Record',()=>toast('Patient record updated'));
+}
+
+function addPatientModal(){
+  openModal('Register New Patient',`
+    <div class="fg fg-2">
+      <div class="form-group"><label class="f-label">First Name</label><input class="f-ctrl" placeholder="First name"></div>
+      <div class="form-group"><label class="f-label">Last Name</label><input class="f-ctrl" placeholder="Last name"></div>
+      <div class="form-group"><label class="f-label">Date of Birth</label><input type="date" class="f-ctrl"></div>
+      <div class="form-group"><label class="f-label">Gender</label><select class="f-ctrl"><option>Male</option><option>Female</option></select></div>
+      <div class="form-group"><label class="f-label">Blood Group</label><select class="f-ctrl"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+      <div class="form-group"><label class="f-label">Phone</label><input class="f-ctrl" placeholder="+233..."></div>
+      <div class="form-group"><label class="f-label">Department</label><select class="f-ctrl"><option>Internal Medicine</option><option>Cardiology</option><option>Orthopedics</option><option>Neurology</option><option>Pediatrics</option><option>Emergency</option></select></div>
+      <div class="form-group"><label class="f-label">Assigned Doctor</label><select class="f-ctrl">${DOCTORS.map(d=>`<option>${d.name}</option>`).join('')}</select></div>
+    </div>`,'Register Patient',()=>toast('Patient registered successfully!'));
+}
+
+// ── APPOINTMENTS ──
+function renderAppts(){
+  const colors={active:'b-teal',done:'b-green',waiting:'b-amber',upcoming:'b-purple'};
+  document.getElementById('apptBody').innerHTML = APPOINTMENTS.map(a=>`
+    <tr>
+      <td class="bold">${a.patient}</td>
+      <td>${a.doctor}</td>
+      <td>${a.dept}</td>
+      <td class="mono text-sm">${a.date} · ${a.time}</td>
+      <td>${a.type}</td>
+      <td>${badge(a.status)}</td>
+      <td class="text-muted text-xs">${a.notes}</td>
+    </tr>`).join('');
+}
+
+function addApptModal(){
+  openModal('Schedule Appointment',`
+    <div class="fg">
+      <div class="form-group"><label class="f-label">Patient</label><select class="f-ctrl">${PATIENTS.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="f-label">Doctor</label><select class="f-ctrl">${DOCTORS.map(d=>`<option>${d.name}</option>`).join('')}</select></div>
+      <div class="fg fg-2">
+        <div class="form-group"><label class="f-label">Date</label><input type="date" class="f-ctrl" value="2026-05-09"></div>
+        <div class="form-group"><label class="f-label">Time</label><input type="time" class="f-ctrl" value="09:00"></div>
+      </div>
+      <div class="form-group"><label class="f-label">Type</label><select class="f-ctrl"><option>Consultation</option><option>Follow-up</option><option>Review</option><option>Emergency</option></select></div>
+      <div class="form-group"><label class="f-label">Notes</label><textarea class="f-ctrl" placeholder="Notes..."></textarea></div>
+    </div>`,'Schedule',()=>toast('Appointment scheduled!'));
+}
+
+// ── DOCTORS ──
+function renderDoctors(){
+  const sc={available:'b-green','in-surgery':'b-amber','on-leave':'b-dim'};
+  document.getElementById('doctorGrid').innerHTML = DOCTORS.map(d=>`
+    <div class="card" style="padding:20px;cursor:pointer;transition:border-color .2s,transform .2s" onmouseenter="this.style.borderColor='rgba(0,212,200,.25)';this.style.transform='translateY(-2px)'" onmouseleave="this.style.borderColor='';this.style.transform=''">
+      <div class="flex items-c gap-10 mb-14">
+        <div class="av av-md ${d.av}">${d.i}</div>
+        <div><div class="bold" style="font-size:14px;color:var(--text)">${d.name}</div><div class="text-xs text-muted">${d.spec}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div style="background:var(--panel);border-radius:8px;padding:10px;text-align:center;border:1px solid var(--border)"><div style="font-size:18px;font-weight:700;color:var(--text)">${d.patients}</div><div class="text-xs text-muted">Patients</div></div>
+        <div style="background:var(--panel);border-radius:8px;padding:10px;text-align:center;border:1px solid var(--border)"><div style="font-size:18px;font-weight:700;color:var(--text)">${d.rating}</div><div class="text-xs text-muted">Rating</div></div>
+      </div>
+      <div class="flex items-c justify-b">
+        <span class="badge ${sc[d.status]}">${d.status.replace('-',' ')}</span>
+        <span class="text-xs text-muted">${d.exp}</span>
+      </div>
+    </div>`).join('');
+}
+
+function doctorForm(){return`<div class="fg fg-2">
+  <div class="form-group"><label class="f-label">Full Name</label><input class="f-ctrl" placeholder="Dr. Name"></div>
+  <div class="form-group"><label class="f-label">Specialization</label><input class="f-ctrl" placeholder="Specialty"></div>
+  <div class="form-group"><label class="f-label">License No.</label><input class="f-ctrl" placeholder="MDC-12345"></div>
+  <div class="form-group"><label class="f-label">Experience (yrs)</label><input type="number" class="f-ctrl" placeholder="0"></div>
+  <div class="form-group"><label class="f-label">Phone</label><input class="f-ctrl" placeholder="+233..."></div>
+  <div class="form-group"><label class="f-label">Email</label><input type="email" class="f-ctrl" placeholder="dr@medicore.gh"></div>
+</div>`;}
+
+// ── ROOMS ──
+function renderRooms(){
+  const statuses=['occ','occ','free','occ','maint','free','occ','free','free','occ','free','free','occ','occ','free','maint','occ','free','free','free','occ','free','occ','free'];
+  const cls={occ:'rm-occ',free:'rm-free',maint:'rm-maint'};
+  const lbl={occ:'Occupied',free:'Available',maint:'Maint.'};
+  document.getElementById('roomGrid').innerHTML = statuses.map((s,i)=>`
+    <div class="room-cell ${cls[s]}" onclick="toast('Room A-${101+i} · ${lbl[s]}')">
+      <div class="room-num">A-${101+i}</div>
+      <div style="font-size:9px;margin-top:2px">${lbl[s]}</div>
+    </div>`).join('');
+}
+
+// ── PHARMACY ──
+function renderPharmacy(){
+  document.getElementById('medList').innerHTML = MEDICINES.map(m=>{
+    const s=medStatus(m);
+    const pct=Math.min(100,Math.round(m.stock/Math.max(m.stock,m.threshold*2)*100));
+    return`<div class="card" style="padding:14px 18px;display:flex;align-items:center;gap:12px">
+      <div style="width:38px;height:38px;border-radius:10px;background:var(--teal-dim);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">💊</div>
+      <div style="flex:1">
+        <div class="bold" style="font-size:13.5px;color:var(--text)">${m.name}</div>
+        <div class="text-xs text-muted">${m.cat} · Exp: ${m.exp}</div>
+        <div class="prog mt-4" style="height:4px"><div class="prog-fill" style="width:${pct}%;background:${s==='out-of-stock'?'var(--red)':s==='low-stock'?'var(--amber)':'var(--green)'}"></div></div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="bold" style="font-size:14px;color:var(--text)">${m.stock} <span class="text-xs text-muted">${m.unit}</span></div>
+        ${badge(s)}
+      </div>
+    </div>`;}).join('');
+
+  document.getElementById('rxBody').innerHTML = PRESCRIPTIONS.map(r=>`
+    <tr><td class="bold">${r.patient}</td><td>${r.med}</td><td>${r.dose}</td><td>${r.doctor}</td><td class="text-muted text-xs">${r.date}</td><td>${badge(r.status)}</td></tr>`).join('');
+}
+
+// ── LAB ──
+function renderLab(){
+  const rBadge=r=>r==='—'?'<span class="text-muted">Pending</span>':r==='Normal'?`<span class="badge b-green">${r}</span>`:r==='Abnormal'?`<span class="badge b-red">${r}</span>`:`<span class="badge b-amber">${r}</span>`;
+  document.getElementById('labBody').innerHTML = LAB.map(l=>`
+    <tr>
+      <td class="mono text-xs text-muted">${l.id}</td>
+      <td class="bold">${l.patient}</td>
+      <td>${l.type}</td>
+      <td>${l.by}</td>
+      <td>${badge(l.priority)}</td>
+      <td class="text-muted text-xs">${l.date}</td>
+      <td>${badge(l.status)}</td>
+      <td>${rBadge(l.result)}</td>
+    </tr>`).join('');
+}
+
+// ── BILLING ──
+function renderBilling(){
+  document.getElementById('invoiceBody').innerHTML = INVOICES.map(inv=>`
+    <tr>
+      <td class="mono text-xs text-muted">${inv.id}</td>
+      <td class="bold">${inv.patient}</td>
+      <td class="bold" style="color:var(--text)">${fmt$(inv.amount)}</td>
+      <td>${badge(inv.status)}</td>
+      <td class="text-muted text-xs">${inv.date}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="toast('Invoice ${inv.id} opened')">View</button></td>
+    </tr>`).join('');
+}
+
+// ── STAFF ──
+function renderStaff(){
+  document.getElementById('staffBody').innerHTML = STAFF.map(s=>`
+    <tr>
+      <td><div class="flex items-c gap-8"><div class="av av-xs ${s.av}">${s.i}</div><span class="bold">${s.name}</span></div></td>
+      <td>${s.role}</td>
+      <td>${s.dept}</td>
+      <td><span class="badge b-dim">${s.shift}</span></td>
+      <td>${badge(s.status)}</td>
+      <td class="mono text-xs">${s.phone}</td>
+    </tr>`).join('');
+}
+
+// INIT
+renderPatients(); renderAppts(); renderDoctors(); renderRooms();
+renderPharmacy(); renderLab(); renderBilling(); renderStaff();
+</script>
+</body>
+</html>

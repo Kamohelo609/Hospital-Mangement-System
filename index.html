@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore — Next-Generation Hospital Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#04080F;--ink2:#0A1628;--surface:#0D1F3C;
+  --teal:#00D4C8;--teal2:#00A89E;--teal3:rgba(0,212,200,.12);
+  --gold:#F5C842;--rose:#FF4F7B;
+  --text:#E8EEF8;--text2:#8DA0BC;--text3:#4A6080;
+  --border:rgba(255,255,255,.07);--border2:rgba(0,212,200,.2);
+  --ff-display:'Playfair Display',Georgia,serif;
+  --ff-body:'DM Sans',sans-serif;
+  --ff-mono:'DM Mono',monospace;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--ff-body);background:var(--ink);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+img{display:block}
+
+/* ─── NOISE OVERLAY ─── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  opacity:.5;
+}
+
+/* ─── ANIMATED BG MESH ─── */
+.bg-mesh{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.bg-mesh::before{
+  content:'';position:absolute;width:800px;height:800px;
+  background:radial-gradient(ellipse,rgba(0,212,200,.15) 0%,transparent 65%);
+  top:-200px;right:-200px;animation:drift1 18s ease-in-out infinite alternate;
+}
+.bg-mesh::after{
+  content:'';position:absolute;width:600px;height:600px;
+  background:radial-gradient(ellipse,rgba(245,200,66,.07) 0%,transparent 65%);
+  bottom:-100px;left:-150px;animation:drift2 22s ease-in-out infinite alternate;
+}
+@keyframes drift1{to{transform:translate(-80px,60px) scale(1.1)}}
+@keyframes drift2{to{transform:translate(60px,-80px) scale(1.15)}}
+.mesh-line{
+  position:absolute;background:linear-gradient(90deg,transparent,rgba(0,212,200,.06),transparent);
+  height:1px;width:100%;
+}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:0 60px;height:72px;display:flex;align-items:center;justify-content:space-between;
+  background:rgba(4,8,15,.7);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  transition:background .3s;
+}
+.nav-logo{display:flex;align-items:center;gap:12px;cursor:pointer}
+.nav-logo-mark{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 20px rgba(0,212,200,.4);
+}
+.nav-logo-mark svg{width:22px;height:22px;fill:white}
+.nav-logo-text{font-family:var(--ff-display);font-size:20px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-link{font-size:14px;color:var(--text2);transition:color .2s;cursor:pointer;font-weight:400}
+.nav-link:hover{color:var(--teal)}
+.nav-cta{display:flex;align-items:center;gap:12px}
+.btn-ghost{
+  padding:8px 20px;border-radius:8px;font-family:var(--ff-body);
+  font-size:14px;font-weight:500;color:var(--text);border:1px solid var(--border);
+  background:transparent;cursor:pointer;transition:all .2s;
+}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn-teal{
+  padding:9px 22px;border-radius:8px;font-family:var(--ff-body);
+  font-size:14px;font-weight:600;color:var(--ink);background:var(--teal);
+  border:none;cursor:pointer;transition:all .2s;
+  box-shadow:0 0 24px rgba(0,212,200,.35);
+}
+.btn-teal:hover{background:#00EAE3;box-shadow:0 0 36px rgba(0,212,200,.5);transform:translateY(-1px)}
+
+/* ─── HERO ─── */
+.hero{
+  position:relative;z-index:1;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:120px 40px 80px;text-align:center;overflow:hidden;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--border2);border-radius:40px;
+  padding:6px 16px 6px 8px;margin-bottom:32px;
+  font-size:12px;font-weight:500;color:var(--teal);
+  letter-spacing:.8px;text-transform:uppercase;
+  background:rgba(0,212,200,.06);
+  animation:fadeUp .8s var(--ease-out) both;
+}
+.eyebrow-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--teal);
+  box-shadow:0 0 8px var(--teal);animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+.hero-headline{
+  font-family:var(--ff-display);
+  font-size:clamp(52px,7vw,96px);
+  font-weight:700;line-height:1.05;letter-spacing:-2px;
+  color:#fff;margin-bottom:12px;
+  animation:fadeUp .8s var(--ease-out) .1s both;
+}
+.hero-headline em{
+  font-style:italic;color:var(--teal);
+  text-shadow:0 0 60px rgba(0,212,200,.5);
+}
+.hero-sub-headline{
+  font-family:var(--ff-display);font-style:italic;
+  font-size:clamp(28px,3.5vw,48px);font-weight:400;
+  color:var(--text2);margin-bottom:28px;letter-spacing:-.5px;
+  animation:fadeUp .8s var(--ease-out) .18s both;
+}
+.hero-desc{
+  max-width:580px;font-size:17px;line-height:1.7;color:var(--text2);
+  margin:0 auto 48px;font-weight:300;
+  animation:fadeUp .8s var(--ease-out) .26s both;
+}
+.hero-actions{
+  display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:80px;
+  animation:fadeUp .8s var(--ease-out) .34s both;
+}
+.btn-hero-primary{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:16px 36px;border-radius:12px;font-family:var(--ff-body);
+  font-size:16px;font-weight:600;color:var(--ink);background:var(--teal);
+  border:none;cursor:pointer;transition:all .25s;
+  box-shadow:0 0 40px rgba(0,212,200,.4);
+}
+.btn-hero-primary:hover{background:#00EAE3;box-shadow:0 0 60px rgba(0,212,200,.6);transform:translateY(-2px)}
+.btn-hero-primary svg{width:18px;height:18px}
+.btn-hero-secondary{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:16px 32px;border-radius:12px;font-family:var(--ff-body);
+  font-size:16px;font-weight:500;color:var(--text);
+  border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);
+  cursor:pointer;transition:all .25s;backdrop-filter:blur(10px);
+}
+.btn-hero-secondary:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.08);transform:translateY(-2px)}
+.btn-hero-secondary svg{width:18px;height:18px;stroke:var(--text2)}
+
+/* ─── HERO STATS ─── */
+.hero-stats{
+  display:flex;align-items:center;gap:0;
+  border:1px solid var(--border);border-radius:16px;
+  background:rgba(13,31,60,.6);backdrop-filter:blur(20px);
+  overflow:hidden;animation:fadeUp .8s var(--ease-out) .42s both;
+}
+.hero-stat{
+  padding:20px 36px;text-align:center;position:relative;
+}
+.hero-stat+.hero-stat::before{
+  content:'';position:absolute;left:0;top:20%;height:60%;
+  width:1px;background:var(--border);
+}
+.hero-stat-val{font-size:28px;font-weight:700;color:#fff;letter-spacing:-1px;font-family:var(--ff-display)}
+.hero-stat-lbl{font-size:12px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.8px}
+
+/* ─── FLOATING CARDS ─── */
+.hero-cards{
+  position:absolute;inset:0;pointer-events:none;
+  animation:fadeIn 1s var(--ease-out) .5s both;
+}
+.float-card{
+  position:absolute;background:rgba(13,31,60,.85);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:14px;padding:14px 18px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 20px 60px rgba(0,0,0,.4);
+  animation:float 4s ease-in-out infinite;
+}
+.fc1{top:18%;left:4%;animation-delay:0s}
+.fc2{top:30%;right:3%;animation-delay:1.5s}
+.fc3{bottom:22%;left:6%;animation-delay:.8s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.fc-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fc-label{font-size:11px;color:var(--text2)}
+.fc-val{font-size:15px;font-weight:600;color:#fff}
+
+/* ─── SECTION BASE ─── */
+section{position:relative;z-index:1}
+.section-label{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;
+  color:var(--teal);margin-bottom:16px;
+}
+.section-label::before{content:'';width:24px;height:1px;background:var(--teal)}
+h2.section-title{
+  font-family:var(--ff-display);font-size:clamp(36px,4vw,56px);
+  font-weight:700;line-height:1.1;letter-spacing:-1.5px;color:#fff;margin-bottom:16px;
+}
+h2.section-title em{font-style:italic;color:var(--teal)}
+.section-desc{font-size:17px;color:var(--text2);line-height:1.7;font-weight:300;max-width:540px}
+
+/* ─── ROLES SECTION ─── */
+.roles-section{padding:120px 60px}
+.roles-header{margin-bottom:64px}
+.roles-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.role-card{
+  border:1px solid var(--border);border-radius:20px;padding:36px 28px;
+  background:rgba(13,31,60,.4);backdrop-filter:blur(10px);
+  cursor:pointer;transition:all .3s var(--ease-out);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+  text-decoration:none;
+}
+.role-card::before{
+  content:'';position:absolute;inset:0;border-radius:20px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(0,212,200,.12),transparent 60%);
+  opacity:0;transition:opacity .3s;
+}
+.role-card:hover{border-color:var(--border2);transform:translateY(-6px);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.role-card:hover::before{opacity:1}
+.role-card-icon{
+  width:56px;height:56px;border-radius:14px;margin-bottom:24px;
+  display:flex;align-items:center;justify-content:center;
+  transition:box-shadow .3s;
+}
+.role-card:hover .role-card-icon{box-shadow:0 0 30px currentColor}
+.rc-manager .role-card-icon{background:rgba(0,212,200,.12);color:var(--teal)}
+.rc-doctor  .role-card-icon{background:rgba(99,189,255,.12);color:#63BDFF}
+.rc-nurse   .role-card-icon{background:rgba(255,152,214,.12);color:#FF98D6}
+.rc-patient .role-card-icon{background:rgba(245,200,66,.12);color:var(--gold)}
+.role-card-icon svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.7}
+.role-name{font-size:20px;font-weight:700;color:#fff;font-family:var(--ff-display);margin-bottom:8px}
+.role-desc{font-size:14px;color:var(--text2);line-height:1.6;flex:1}
+.role-access{
+  display:flex;align-items:center;gap:6px;margin-top:24px;
+  font-size:12.5px;font-weight:500;color:var(--text3);
+  transition:color .2s;
+}
+.role-card:hover .role-access{color:var(--teal)}
+.role-access svg{width:14px;height:14px;stroke:currentColor;transition:transform .2s}
+.role-card:hover .role-access svg{transform:translateX(4px)}
+.role-access-tag{
+  margin-top:12px;display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;
+}
+
+/* ─── FEATURES ─── */
+.features-section{padding:120px 60px;background:linear-gradient(180deg,transparent,rgba(0,212,200,.03),transparent)}
+.features-layout{display:grid;grid-template-columns:1fr 1.4fr;gap:80px;align-items:center}
+.features-list{display:flex;flex-direction:column;gap:0}
+.feature-item{
+  padding:20px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .2s;
+}
+.feature-item:first-child{border-top:1px solid var(--border)}
+.feature-item:hover{border-color:var(--border2)}
+.feature-item-hd{display:flex;align-items:center;justify-content:space-between}
+.feature-num{font-size:11px;font-family:var(--ff-mono);color:var(--text3)}
+.feature-name{font-size:17px;font-weight:600;color:#fff;margin-bottom:0;transition:color .2s}
+.feature-item:hover .feature-name{color:var(--teal)}
+.feature-body{font-size:14px;color:var(--text2);line-height:1.6;margin-top:10px;max-height:0;overflow:hidden;transition:max-height .3s,opacity .3s;opacity:0}
+.feature-item.open .feature-body{max-height:100px;opacity:1}
+.feature-chevron{width:18px;height:18px;stroke:var(--text3);transition:transform .3s,stroke .2s;flex-shrink:0}
+.feature-item.open .feature-chevron{transform:rotate(90deg);stroke:var(--teal)}
+
+.feature-display{
+  border:1px solid var(--border);border-radius:24px;
+  background:rgba(13,31,60,.5);backdrop-filter:blur(20px);
+  padding:32px;overflow:hidden;
+}
+.fd-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.fd-dots{display:flex;gap:6px}
+.fd-dot{width:10px;height:10px;border-radius:50%}
+
+/* ─── STATS SECTION ─── */
+.stats-section{padding:80px 60px}
+.stats-band{
+  background:rgba(0,212,200,.06);border:1px solid var(--border2);border-radius:24px;
+  display:grid;grid-template-columns:repeat(4,1fr);
+}
+.stat-item{
+  padding:48px 40px;text-align:center;position:relative;
+}
+.stat-item+.stat-item::before{content:'';position:absolute;left:0;top:20%;height:60%;width:1px;background:var(--border2)}
+.stat-number{font-family:var(--ff-display);font-size:52px;font-weight:700;color:var(--teal);line-height:1;letter-spacing:-2px;margin-bottom:8px}
+.stat-label{font-size:14px;color:var(--text2);font-weight:400}
+.stat-sublabel{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* ─── TESTIMONIALS ─── */
+.testimonials-section{padding:120px 60px}
+.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:64px}
+.testimonial-card{
+  background:rgba(13,31,60,.5);border:1px solid var(--border);border-radius:20px;
+  padding:32px;transition:border-color .2s;
+}
+.testimonial-card:hover{border-color:var(--border2)}
+.tcard-stars{display:flex;gap:3px;margin-bottom:20px}
+.tcard-star{color:var(--gold);font-size:14px}
+.tcard-text{font-size:15px;color:var(--text2);line-height:1.7;font-style:italic;margin-bottom:24px}
+.tcard-author{display:flex;align-items:center;gap:12px}
+.tcard-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.tcard-name{font-size:14px;font-weight:600;color:#fff}
+.tcard-role{font-size:12px;color:var(--text3)}
+
+/* ─── CTA SECTION ─── */
+.cta-section{padding:80px 60px 120px}
+.cta-card{
+  border-radius:28px;padding:80px;text-align:center;
+  background:linear-gradient(135deg,rgba(0,212,200,.12),rgba(0,168,158,.06));
+  border:1px solid var(--border2);position:relative;overflow:hidden;
+}
+.cta-card::before{
+  content:'';position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,212,200,.12),transparent 60%);
+  top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;
+}
+.cta-title{font-family:var(--ff-display);font-size:clamp(36px,4vw,60px);font-weight:700;color:#fff;letter-spacing:-1.5px;margin-bottom:20px}
+.cta-title em{font-style:italic;color:var(--teal)}
+.cta-sub{font-size:17px;color:var(--text2);margin-bottom:40px;font-weight:300}
+
+/* ─── FOOTER ─── */
+footer{
+  border-top:1px solid var(--border);padding:48px 60px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:1;
+}
+.footer-logo{display:flex;align-items:center;gap:10px}
+.footer-logo-text{font-family:var(--ff-display);font-size:18px;font-weight:600;color:#fff}
+.footer-copy{font-size:13px;color:var(--text3)}
+.footer-links{display:flex;gap:24px}
+.footer-link{font-size:13px;color:var(--text3);transition:color .2s}
+.footer-link:hover{color:var(--teal)}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){
+  .roles-grid{grid-template-columns:repeat(2,1fr)}
+  .features-layout{grid-template-columns:1fr}
+  .stats-band{grid-template-columns:repeat(2,1fr)}
+  .testimonials-grid{grid-template-columns:1fr 1fr}
+  nav{padding:0 24px}
+  .roles-section,.features-section,.testimonials-section,.cta-section{padding:80px 24px}
+  .cta-card{padding:48px 24px}
+}
+@media(max-width:700px){
+  .roles-grid{grid-template-columns:1fr}
+  .hero-stats{flex-direction:column}
+  .hero-stat+.hero-stat::before{display:none}
+  .nav-links{display:none}
+  .testimonials-grid{grid-template-columns:1fr}
+  .stats-band{grid-template-columns:repeat(2,1fr)}
+  .float-card{display:none}
+  footer{flex-direction:column;gap:16px;text-align:center}
+}
+
+/* ─── PULSE RING ─── */
+.pulse-ring{
+  position:absolute;border-radius:50%;border:1px solid rgba(0,212,200,.15);
+  animation:ring 4s linear infinite;pointer-events:none;
+}
+@keyframes ring{from{transform:translate(-50%,-50%) scale(.5);opacity:1}to{transform:translate(-50%,-50%) scale(2);opacity:0}}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--text3);border-radius:10px}
+
+/* ─── GRID LINES DECORATION ─── */
+.grid-deco{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:80px 80px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent);
+}
+
+/* ─── LIVE TICKER ─── */
+.ticker-wrap{overflow:hidden;white-space:nowrap;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 0;background:rgba(0,212,200,.03)}
+.ticker-track{display:inline-flex;animation:ticker 30s linear infinite}
+.ticker-item{padding:0 48px;font-size:12.5px;color:var(--text3);display:flex;align-items:center;gap:12px}
+.ticker-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px var(--teal)}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ─── DASHBOARD MOCKUP ─── */
+.mockup-wrap{position:relative;z-index:1}
+.mockup-screen{
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  background:var(--ink2);box-shadow:0 40px 120px rgba(0,0,0,.6);
+}
+.mockup-bar{background:var(--surface);padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.mockup-dot{width:10px;height:10px;border-radius:50%}
+.mockup-content{padding:20px}
+.mockup-sidebar{width:180px;background:rgba(0,0,0,.2);border-radius:10px;padding:12px;height:220px;display:flex;flex-direction:column;gap:6px;float:left;margin-right:14px}
+.mockup-nav-item{height:28px;border-radius:6px;background:rgba(255,255,255,.04);display:flex;align-items:center;padding:0 10px;gap:8px}
+.mockup-nav-item.active{background:rgba(0,212,200,.15);border:1px solid rgba(0,212,200,.2)}
+.mockup-nav-dot{width:6px;height:6px;border-radius:50%;background:var(--text3)}
+.mockup-nav-item.active .mockup-nav-dot{background:var(--teal)}
+.mockup-nav-label{height:5px;border-radius:3px;background:rgba(255,255,255,.08);flex:1}
+.mockup-nav-item.active .mockup-nav-label{background:rgba(0,212,200,.3)}
+.mockup-main{overflow:hidden}
+.mockup-stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.mockup-stat-card{background:rgba(255,255,255,.04);border-radius:7px;padding:10px;border:1px solid rgba(255,255,255,.04)}
+.msc-val{height:14px;border-radius:4px;background:rgba(255,255,255,.15);width:60%;margin-bottom:5px}
+.msc-lbl{height:5px;border-radius:3px;background:rgba(255,255,255,.06);width:80%}
+.mockup-chart{background:rgba(255,255,255,.03);border-radius:7px;border:1px solid rgba(255,255,255,.04);height:70px;display:flex;align-items:flex-end;padding:8px;gap:4px}
+.mbar{border-radius:3px 3px 0 0;background:rgba(0,212,200,.3);flex:1}
+.mbar.high{background:rgba(0,212,200,.6)}
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo" onclick="window.location.href='index.html'">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2C7 2 4 6 4 10c0 5.5 8 12 8 12s8-6.5 8-12c0-4-3-8-8-8z"/><circle cx="12" cy="10" r="3" fill="rgba(255,255,255,.6)"/></svg>
+    </div>
+    <span class="nav-logo-text">MediCore</span>
+  </div>
+  <div class="nav-links">
+    <span class="nav-link" onclick="scrollTo('roles')">Portals</span>
+    <span class="nav-link" onclick="scrollTo('features')">Features</span>
+    <span class="nav-link" onclick="scrollTo('stats')">Overview</span>
+    <span class="nav-link" onclick="scrollTo('testimonials')">Reviews</span>
+  </div>
+  <div class="nav-cta">
+    <button class="btn-ghost" onclick="window.location.href='login.html'">Sign In</button>
+    <button class="btn-teal" onclick="window.location.href='login.html'">Get Started →</button>
+  </div>
+</nav>
+
+<!-- TICKER -->
+<div style="position:relative;z-index:1;margin-top:72px">
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      <span class="ticker-item"><span class="ticker-dot"></span> 24/7 Hospital Operations</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> Real-time Patient Monitoring</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> Multi-Role Access Control</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> Smart Lab Management</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> Integrated Billing System</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> Electronic Health Records</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> 24/7 Hospital Operations</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> Real-time Patient Monitoring</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> Multi-Role Access Control</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> Smart Lab Management</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> Integrated Billing System</span>
+      <span class="ticker-item"><span class="ticker-dot"></span> Electronic Health Records</span>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="grid-deco"></div>
+
+  <!-- Floating cards -->
+  <div class="hero-cards">
+    <div class="float-card fc1">
+      <div class="fc-icon" style="background:rgba(0,212,200,.15)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00D4C8" stroke-width="1.7"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div>
+        <div class="fc-label">Patient Heart Rate</div>
+        <div class="fc-val">72 <span style="font-size:11px;color:var(--teal)">bpm ✓</span></div>
+      </div>
+    </div>
+    <div class="float-card fc2">
+      <div class="fc-icon" style="background:rgba(245,200,66,.15)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C842" stroke-width="1.7"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      </div>
+      <div>
+        <div class="fc-label">Today's Appointments</div>
+        <div class="fc-val">47 <span style="font-size:11px;color:#F5C842">scheduled</span></div>
+      </div>
+    </div>
+    <div class="float-card fc3">
+      <div class="fc-icon" style="background:rgba(99,189,255,.15)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#63BDFF" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </div>
+      <div>
+        <div class="fc-label">New Admissions</div>
+        <div class="fc-val">+12 <span style="font-size:11px;color:#63BDFF">today</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pulse rings -->
+  <div class="pulse-ring" style="width:500px;height:500px;top:50%;left:50%;animation-delay:0s"></div>
+  <div class="pulse-ring" style="width:500px;height:500px;top:50%;left:50%;animation-delay:1.3s"></div>
+  <div class="pulse-ring" style="width:500px;height:500px;top:50%;left:50%;animation-delay:2.6s"></div>
+
+  <div style="position:relative;z-index:2">
+    <div class="hero-eyebrow">
+      <span class="eyebrow-dot"></span>
+      Trusted by 200+ hospitals worldwide
+    </div>
+    <h1 class="hero-headline">The Future of<br><em>Hospital Care</em></h1>
+    <div class="hero-sub-headline">Begins Here</div>
+    <p class="hero-desc">MediCore unifies every aspect of hospital management — from admissions to discharge — in one elegant, intelligent platform designed for modern healthcare.</p>
+    <div class="hero-actions">
+      <button class="btn-hero-primary" onclick="window.location.href='login.html'">
+        Enter Dashboard
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="btn-hero-secondary" onclick="scrollTo('roles')">
+        <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10" stroke="currentColor"/><path d="M10 8l6 4-6 4V8z" fill="currentColor"/></svg>
+        Explore Portals
+      </button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val">1,284</div>
+        <div class="hero-stat-lbl">Active Patients</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">89%</div>
+        <div class="hero-stat-lbl">Bed Occupancy</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">47</div>
+        <div class="hero-stat-lbl">Today's Appointments</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">$524k</div>
+        <div class="hero-stat-lbl">Monthly Revenue</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES SECTION -->
+<section class="roles-section" id="roles">
+  <div class="roles-header reveal">
+    <div class="section-label">Access Portals</div>
+    <h2 class="section-title">One System,<br><em>Four Portals</em></h2>
+    <p class="section-desc">Each role gets a tailored experience — purpose-built for the specific needs of managers, doctors, nurses, and patients.</p>
+  </div>
+  <div class="roles-grid">
+    <a class="role-card rc-manager reveal" href="login.html?role=manager">
+      <div class="role-card-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      </div>
+      <div class="role-name">Manager</div>
+      <div class="role-desc">Full hospital oversight — analytics, staff management, billing, reports, and strategic operational control.</div>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:6px">
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(0,212,200,.1);color:var(--teal);border:1px solid rgba(0,212,200,.2)">Analytics</span>
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(0,212,200,.1);color:var(--teal);border:1px solid rgba(0,212,200,.2)">Billing</span>
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(0,212,200,.1);color:var(--teal);border:1px solid rgba(0,212,200,.2)">Staff</span>
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(0,212,200,.1);color:var(--teal);border:1px solid rgba(0,212,200,.2)">Reports</span>
+      </div>
+      <div class="role-access">
+        <span>Access Portal</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </a>
+    <a class="role-card rc-doctor reveal reveal-delay-1" href="login.html?role=doctor">
+      <div class="role-card-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/><path d="M16 14v6M13 17h6" stroke-linecap="round"/></svg>
+      </div>
+      <div class="role-name">Doctor</div>
+      <div class="role-desc">Manage patients, write prescriptions, view lab results, and track appointments — all in one clinical workspace.</div>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:6px">
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(99,189,255,.1);color:#63BDFF;border:1px solid rgba(99,189,255,.2)">Patients</span>
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(99,189,255,.1);color:#63BDFF;border:1px solid rgba(99,189,255,.2)">Prescriptions</span>
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(99,189,255,.1);color:#63BDFF;border:1px solid rgba(99,189,255,.2)">Lab Results</span>
+      </div>
+      <div class="role-access">
+        <span>Access Portal</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </a>
+    <a class="role-card rc-nurse reveal reveal-delay-2" href="login.html?role=nurse">
+      <div class="role-card-icon">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      </div>
+      <div class="role-name">Nurse</div>
+      <div class="role-desc">Task management, ward assignments, patient vitals monitoring, and medication schedules at your fingertips.</div>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:6px">
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(255,152,212,.1);color:#FF98D6;border:1px solid rgba(255,152,212,.2)">Tasks</span>
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(255,152,212,.1);color:#FF98D6;border:1px solid rgba(255,152,212,.2)">Vitals</span>
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(255,152,212,.1);color:#FF98D6;border:1px solid rgba(255,152,212,.2)">Wards</span>
+      </div>
+      <div class="role-access">
+        <span>Access Portal</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </a>
+    <a class="role-card rc-patient reveal reveal-delay-3" href="login.html?role=patient">
+      <div class="role-card-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </div>
+      <div class="role-name">Patient</div>
+      <div class="role-desc">View your medical records, upcoming appointments, prescriptions, lab results, and billing — your health in one place.</div>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:6px">
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.2)">Records</span>
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.2)">Appointments</span>
+        <span style="font-size:10.5px;padding:3px 9px;border-radius:20px;background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.2)">Billing</span>
+      </div>
+      <div class="role-access">
+        <span>Access Portal</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section class="features-section" id="features">
+  <div class="features-layout">
+    <div>
+      <div class="section-label reveal">Platform Features</div>
+      <h2 class="section-title reveal">Everything<br><em>Connected</em></h2>
+      <p class="section-desc reveal" style="margin-bottom:40px">A fully integrated system that eliminates silos and brings all hospital operations into one intelligent platform.</p>
+      <div class="features-list" id="featuresList">
+        <div class="feature-item open" onclick="toggleFeature(this)">
+          <div class="feature-item-hd">
+            <div><div class="feature-num">01</div><div class="feature-name">Patient Management</div></div>
+            <svg class="feature-chevron" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+          </div>
+          <div class="feature-body">Complete electronic health records — admissions, vitals, diagnoses, treatment history, and discharge summaries, all linked in real time.</div>
+        </div>
+        <div class="feature-item" onclick="toggleFeature(this)">
+          <div class="feature-item-hd">
+            <div><div class="feature-num">02</div><div class="feature-name">Smart Scheduling</div></div>
+            <svg class="feature-chevron" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+          </div>
+          <div class="feature-body">Intelligent appointment scheduling with conflict detection, automated reminders, and doctor availability management across departments.</div>
+        </div>
+        <div class="feature-item" onclick="toggleFeature(this)">
+          <div class="feature-item-hd">
+            <div><div class="feature-num">03</div><div class="feature-name">Laboratory Integration</div></div>
+            <svg class="feature-chevron" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+          </div>
+          <div class="feature-body">Order tests, track processing status, and receive results automatically linked to patient records — eliminating paper trails forever.</div>
+        </div>
+        <div class="feature-item" onclick="toggleFeature(this)">
+          <div class="feature-item-hd">
+            <div><div class="feature-num">04</div><div class="feature-name">Pharmacy & Billing</div></div>
+            <svg class="feature-chevron" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+          </div>
+          <div class="feature-body">Integrated pharmacy inventory management and automated billing with real-time invoice generation and multi-payment-method support.</div>
+        </div>
+        <div class="feature-item" onclick="toggleFeature(this)">
+          <div class="feature-item-hd">
+            <div><div class="feature-num">05</div><div class="feature-name">Analytics & Reports</div></div>
+            <svg class="feature-chevron" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+          </div>
+          <div class="feature-body">Deep operational insights — department performance, revenue trends, occupancy rates, and custom report generation for management decisions.</div>
+        </div>
+      </div>
+    </div>
+    <div class="mockup-wrap reveal">
+      <!-- Dashboard mockup -->
+      <div class="mockup-screen">
+        <div class="mockup-bar">
+          <div class="mockup-dot" style="background:#FF5F57"></div>
+          <div class="mockup-dot" style="background:#FFBD2E"></div>
+          <div class="mockup-dot" style="background:#28C840"></div>
+          <div style="flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.06);margin-left:8px;max-width:180px"></div>
+        </div>
+        <div class="mockup-content" style="display:flex;gap:14px;padding:16px">
+          <div class="mockup-sidebar">
+            <div style="height:28px;border-radius:8px;background:linear-gradient(90deg,rgba(0,212,200,.2),rgba(0,212,200,.05));margin-bottom:16px;display:flex;align-items:center;padding:0 10px;gap:8px">
+              <div style="width:16px;height:16px;border-radius:4px;background:var(--teal);opacity:.6"></div>
+              <div style="height:5px;border-radius:3px;background:rgba(0,212,200,.4);flex:1"></div>
+            </div>
+            <div class="mockup-nav-item active"><div class="mockup-nav-dot"></div><div class="mockup-nav-label"></div></div>
+            <div class="mockup-nav-item"><div class="mockup-nav-dot"></div><div class="mockup-nav-label"></div></div>
+            <div class="mockup-nav-item"><div class="mockup-nav-dot"></div><div class="mockup-nav-label"></div></div>
+            <div class="mockup-nav-item"><div class="mockup-nav-dot"></div><div class="mockup-nav-label"></div></div>
+            <div class="mockup-nav-item"><div class="mockup-nav-dot"></div><div class="mockup-nav-label"></div></div>
+            <div class="mockup-nav-item"><div class="mockup-nav-dot"></div><div class="mockup-nav-label"></div></div>
+          </div>
+          <div style="flex:1">
+            <div class="mockup-stat-row">
+              <div class="mockup-stat-card"><div class="msc-val"></div><div class="msc-lbl"></div></div>
+              <div class="mockup-stat-card"><div class="msc-val" style="background:rgba(0,212,200,.25)"></div><div class="msc-lbl"></div></div>
+              <div class="mockup-stat-card"><div class="msc-val"></div><div class="msc-lbl"></div></div>
+              <div class="mockup-stat-card"><div class="msc-val" style="background:rgba(245,200,66,.25)"></div><div class="msc-lbl"></div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px">
+              <div class="mockup-chart">
+                <div class="mbar" style="height:45%"></div>
+                <div class="mbar" style="height:65%"></div>
+                <div class="mbar" style="height:50%"></div>
+                <div class="mbar high" style="height:85%"></div>
+                <div class="mbar" style="height:70%"></div>
+                <div class="mbar" style="height:40%"></div>
+                <div class="mbar" style="height:30%"></div>
+              </div>
+              <div style="background:rgba(255,255,255,.03);border-radius:7px;border:1px solid rgba(255,255,255,.04);height:70px;padding:10px;display:flex;flex-direction:column;justify-content:space-between">
+                <div style="height:5px;border-radius:3px;background:rgba(0,212,200,.2);width:80%"></div>
+                <div style="height:5px;border-radius:3px;background:rgba(255,255,255,.08);width:60%"></div>
+                <div style="height:5px;border-radius:3px;background:rgba(245,200,66,.2);width:90%"></div>
+                <div style="height:5px;border-radius:3px;background:rgba(255,255,255,.06);width:50%"></div>
+              </div>
+            </div>
+            <div style="background:rgba(255,255,255,.03);border-radius:7px;border:1px solid rgba(255,255,255,.04);padding:10px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                <div style="height:5px;border-radius:3px;background:rgba(255,255,255,.1);width:30%"></div>
+                <div style="height:5px;border-radius:3px;background:rgba(0,212,200,.3);width:15%"></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="height:18px;border-radius:5px;background:rgba(0,212,200,.08);border-left:2px solid var(--teal);padding-left:8px;display:flex;align-items:center;gap:6px">
+                  <div style="width:5px;height:5px;border-radius:50%;background:var(--teal)"></div>
+                  <div style="height:4px;border-radius:2px;background:rgba(255,255,255,.12);flex:1"></div>
+                  <div style="height:4px;border-radius:2px;background:rgba(0,212,200,.3);width:20%"></div>
+                </div>
+                <div style="height:18px;border-radius:5px;background:rgba(255,255,255,.04);border-left:2px solid rgba(255,255,255,.1);padding-left:8px;display:flex;align-items:center;gap:6px">
+                  <div style="width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.2)"></div>
+                  <div style="height:4px;border-radius:2px;background:rgba(255,255,255,.1);flex:1"></div>
+                  <div style="height:4px;border-radius:2px;background:rgba(245,200,66,.3);width:15%"></div>
+                </div>
+                <div style="height:18px;border-radius:5px;background:rgba(255,255,255,.04);border-left:2px solid rgba(255,255,255,.1);padding-left:8px;display:flex;align-items:center;gap:6px">
+                  <div style="width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.2)"></div>
+                  <div style="height:4px;border-radius:2px;background:rgba(255,255,255,.08);flex:1"></div>
+                  <div style="height:4px;border-radius:2px;background:rgba(255,100,100,.3);width:10%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Floating badge -->
+      <div style="position:absolute;bottom:-20px;right:-20px;background:rgba(13,31,60,.95);border:1px solid var(--border2);border-radius:14px;padding:14px 18px;backdrop-filter:blur(20px);box-shadow:0 20px 60px rgba(0,0,0,.4)">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.8px">Live Status</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:pulse 2s infinite"></div>
+          <span style="font-size:13px;font-weight:600;color:#fff">89 beds occupied</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAND -->
+<section class="stats-section" id="stats">
+  <div class="stats-band reveal">
+    <div class="stat-item">
+      <div class="stat-number" id="sn1">0</div>
+      <div class="stat-label">Active Patients</div>
+      <div class="stat-sublabel">Across all departments</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" id="sn2">0</div>
+      <div class="stat-label">Medical Staff</div>
+      <div class="stat-sublabel">Doctors, nurses & support</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" id="sn3">0%</div>
+      <div class="stat-label">System Uptime</div>
+      <div class="stat-sublabel">Last 12 months</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" id="sn4">0k</div>
+      <div class="stat-label">Records Managed</div>
+      <div class="stat-sublabel">Electronic health records</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section" id="testimonials">
+  <div class="reveal">
+    <div class="section-label">What People Say</div>
+    <h2 class="section-title">Trusted by<br><em>Healthcare Pros</em></h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <div class="tcard-stars">★★★★★</div>
+      <p class="tcard-text">"MediCore transformed how we manage our 400-bed hospital. The multi-role access means every staff member sees exactly what they need — nothing more, nothing less."</p>
+      <div class="tcard-author">
+        <div class="tcard-avatar" style="background:rgba(0,212,200,.15);color:var(--teal)">RO</div>
+        <div><div class="tcard-name">Dr. Rachel Osei</div><div class="tcard-role">Chief Medical Officer, Accra General</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-1">
+      <div class="tcard-stars">★★★★★</div>
+      <p class="tcard-text">"The lab integration alone saved us hours of paperwork daily. Results go straight to the doctor's portal. It's seamless in a way I didn't think was possible."</p>
+      <div class="tcard-author">
+        <div class="tcard-avatar" style="background:rgba(99,189,255,.15);color:#63BDFF">KA</div>
+        <div><div class="tcard-name">Dr. Kwame Asante</div><div class="tcard-role">Head of Internal Medicine</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-2">
+      <div class="tcard-stars">★★★★★</div>
+      <p class="tcard-text">"As a nurse, the task management system keeps me organised across 20+ patients per shift. I know exactly what needs to be done and when. Game changer."</p>
+      <div class="tcard-author">
+        <div class="tcard-avatar" style="background:rgba(255,152,212,.15);color:#FF98D6">AM</div>
+        <div><div class="tcard-name">Nurse Abena Mensah</div><div class="tcard-role">Head Nurse, ICU Department</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-card reveal">
+    <div class="section-label" style="justify-content:center">Get Started Today</div>
+    <h2 class="cta-title">Ready to Transform<br><em>Your Hospital?</em></h2>
+    <p class="cta-sub">Join hundreds of healthcare facilities already using MediCore to deliver better patient outcomes.</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:16px">
+      <button class="btn-hero-primary" onclick="window.location.href='login.html'">
+        Launch MediCore
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div style="margin-top:24px;font-size:13px;color:var(--text3)">No setup required · All demo data included · 4 user roles ready</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <div class="nav-logo-mark" style="width:30px;height:30px;border-radius:8px">
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 2C7 2 4 6 4 10c0 5.5 8 12 8 12s8-6.5 8-12c0-4-3-8-8-8z" fill="white"/></svg>
+    </div>
+    <span class="footer-logo-text">MediCore</span>
+  </div>
+  <div class="footer-copy">© 2026 MediCore HMS. All demo data is fictional.</div>
+  <div class="footer-links">
+    <a class="footer-link" onclick="window.location.href='login.html'">Login</a>
+    <span class="footer-link" onclick="scrollTo('features')">Features</span>
+    <span class="footer-link" onclick="scrollTo('roles')">Portals</span>
+  </div>
+</footer>
+
+<script>
+// Scroll helper
+function scrollTo(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}
+
+// Reveal on scroll
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}});
+},{threshold:.12});
+revealEls.forEach(el=>obs.observe(el));
+
+// Feature accordion
+function toggleFeature(item){
+  document.querySelectorAll('.feature-item').forEach(fi=>{if(fi!==item)fi.classList.remove('open')});
+  item.classList.toggle('open');
+}
+
+// Count-up animation
+function countUp(el,target,suffix='',duration=2000){
+  let start=0,step=target/60,t=duration/60;
+  const tick=()=>{
+    start+=step;
+    if(start>=target){el.textContent=target+suffix;return;}
+    el.textContent=Math.floor(start)+suffix;
+    setTimeout(tick,t);
+  };tick();
+}
+
+const statsObs = new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting){
+    countUp(document.getElementById('sn1'),1284);
+    countUp(document.getElementById('sn2'),87);
+    countUp(document.getElementById('sn3'),99,'%');
+    countUp(document.getElementById('sn4'),48,'k');
+    statsObs.disconnect();
+  }
+},{threshold:.3});
+statsObs.observe(document.getElementById('stats'));
+
+// Nav scroll effect
+window.addEventListener('scroll',()=>{
+  const nav=document.getElementById('mainNav');
+  nav.style.background=window.scrollY>60?'rgba(4,8,15,.95)':'rgba(4,8,15,.7)';
+});
+
+// Pre-fill role if URL param
+const urlParams=new URLSearchParams(window.location.search);
+const role=urlParams.get('role');
+if(role){sessionStorage.setItem('hms_preselect',role);window.location.href='login.html';}
+</script>
+</body>
+</html>

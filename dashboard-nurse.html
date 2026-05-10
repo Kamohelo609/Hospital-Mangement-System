@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore — Nurse Portal</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<div class="shell">
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="s-mark"><svg viewBox="0 0 24 24"><path d="M12 2C7 2 4 6 4 10c0 5.5 8 12 8 12s8-6.5 8-12c0-4-3-8-8-8z"/><circle cx="12" cy="10" r="3" fill="rgba(255,255,255,.6)"/></svg></div>
+    <div><div class="s-name">MediCore</div><div class="s-sub">Nurse Portal</div></div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section">My Shift</div>
+    <div class="nav-item active" onclick="navigate('overview',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Overview</span>
+    </div>
+    <div class="nav-item" onclick="navigate('tasks',this)">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <span>My Tasks</span><span class="nav-badge" id="taskBadgeCount">6</span>
+    </div>
+    <div class="nav-item" onclick="navigate('ward-patients',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>Ward Patients</span>
+    </div>
+    <div class="nav-item" onclick="navigate('vitals',this)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Vitals Monitor</span>
+    </div>
+    <div class="nav-section">Ward</div>
+    <div class="nav-item" onclick="navigate('room-map',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      <span>Room Map</span>
+    </div>
+    <div class="nav-item" onclick="navigate('medications',this)">
+      <svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+      <span>Medications</span>
+    </div>
+    <div class="nav-item" onclick="navigate('handover',this)">
+      <svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Handover</span>
+    </div>
+  </div>
+  <div class="sidebar-footer" id="sidebarUser"></div>
+</nav>
+
+<div class="main">
+  <header class="header">
+    <div>
+      <div class="h-title" id="_htitle">Overview</div>
+      <div class="h-crumb" id="_hcrumb"></div>
+    </div>
+    <div class="h-right">
+      <div class="h-btn" onclick="toast('Urgent: Fatima Nkosi vitals check overdue')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke-linecap="round"/></svg>
+        <div class="h-dot"></div>
+      </div>
+      <div class="role-tag" id="roleTagContainer"></div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <div class="page active" id="pg-overview">
+      <div class="stats-row cols-4">
+        <div class="stat-card"><div class="s-icon" style="background:var(--rose-dim);color:var(--rose)"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><div><div class="s-lbl">Tasks Today</div><div class="s-val" id="stat-tasks-total">8</div><div class="s-sub" id="stat-tasks-sub"></div></div></div>
+        <div class="stat-card"><div class="s-icon" style="background:var(--teal-dim);color:var(--teal)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div><div><div class="s-lbl">In-Patients</div><div class="s-val" id="stat-patients-val">0</div><div class="s-sub" style="color:var(--teal)">ICU, Ward A & B</div></div></div>
+        <div class="stat-card"><div class="s-icon" style="background:var(--red-dim);color:var(--red)"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><div class="s-lbl">Critical Alerts</div><div class="s-val" id="stat-critical-val">2</div><div class="s-sub" style="color:var(--red)">Immediate attention</div></div></div>
+        <div class="stat-card"><div class="s-icon" style="background:var(--amber-dim);color:var(--amber)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2" stroke-linecap="round"/></svg></div><div><div class="s-lbl">Shift Hours</div><div class="s-val">6.5<span style="font-size:14px;color:var(--text3)">h</span></div><div class="s-sub" style="color:var(--amber)">1.5h remaining</div></div></div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Urgent Tasks</div><span class="badge b-red" id="urgentTaskBadge"></span></div>
+          <div class="card-bd" id="urgentTaskList" style="padding-top:12px"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Ward Status Summary</div><button class="btn btn-primary btn-sm" onclick="navigate('vitals',document.querySelector('[onclick*=vitals]'))">Full View</button></div>
+          <div class="card-bd" style="padding:0">
+            <div class="tbl"><table>
+              <thead><tr><th>Patient</th><th>Room</th><th>Status</th></tr></thead>
+              <tbody id="quickWardBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-tasks">
+      <div class="flex items-c justify-b mb-20">
+        <div class="pills" style="margin-bottom:0">
+          <button class="pill on" onclick="setPill(this); renderFullTasks('all')">All Tasks</button>
+          <button class="pill" onclick="setPill(this); renderFullTasks('urgent')">Urgent</button>
+          <button class="pill" onclick="setPill(this); renderFullTasks('pending')">Pending</button>
+          <button class="pill" onclick="setPill(this); renderFullTasks('done')">Done</button>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="toast('Add task form')">+ Add Task</button>
+      </div>
+      <div id="fullTaskList"></div>
+    </div>
+
+    <div class="page" id="pg-ward-patients">
+      <div class="flex items-c justify-b mb-20">
+        <div style="font-size:15px;font-weight:600;color:var(--text)">Active Ward Patients</div>
+      </div>
+      <div class="card card-bd-0">
+        <div class="tbl"><table>
+          <thead><tr><th>Patient</th><th>Room</th><th>Dept.</th><th>Doctor</th><th>Admitted</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="wardPatientsBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-vitals">
+      <div class="flex items-c justify-b mb-20">
+        <div style="font-size:15px;font-weight:600;color:var(--text)">Vitals Monitor</div>
+        <button class="btn btn-primary btn-sm" onclick="toast('Vitals recorded')">+ Record Vitals</button>
+      </div>
+      <div id="vitalsGrid" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+
+    <div class="page" id="pg-room-map">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">Room Map — Ward A</div>
+            <div class="flex gap-8"><span class="badge b-red">Occupied</span><span class="badge b-green">Free</span><span class="badge b-amber">Maint.</span></div>
+          </div>
+          <div class="card-bd">
+            <div class="room-grid" id="roomGrid"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Quick Room Actions</div></div>
+          <div class="card-bd">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="btn btn-ghost w-full" style="justify-content:flex-start" onclick="toast('Room transfer initiated')">
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14" stroke-linecap="round"/></svg>
+                Transfer Patient to Another Room
+              </button>
+              <button class="btn btn-ghost w-full" style="justify-content:flex-start" onclick="toast('Maintenance request submitted')">
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round"/></svg>
+                Flag Room for Maintenance
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-medications">
+      <div class="flex items-c justify-b mb-20">
+        <div style="font-size:15px;font-weight:600;color:var(--text)">Medication Administration</div>
+      </div>
+      <div class="card card-bd-0">
+        <div class="tbl"><table>
+          <thead><tr><th>Patient</th><th>Room</th><th>Medicine</th><th>Dose</th><th>Time Due</th><th>Prescribed By</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="medicationBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="page" id="pg-handover">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">End of Shift Summary</div><span class="badge b-teal">Day Shift</span></div>
+          <div class="card-bd">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="background:var(--panel);border-radius:10px;padding:14px;border:1px solid var(--border)">
+                <div class="text-xs text-muted mb-8">Handover From</div>
+                <div class="bold">Nurse Abena Mensah</div>
+                <div class="text-xs text-muted">Head Nurse · ICU · Day Shift</div>
+              </div>
+              <div style="background:var(--panel);border-radius:10px;padding:14px;border:1px solid var(--border)">
+                <div class="text-xs text-muted mb-8">Handover To</div>
+                <div class="bold">Nurse Kofi Asare</div>
+                <div class="text-xs text-muted">Staff Nurse · Emergency · Night Shift</div>
+              </div>
+              <div class="form-group"><label class="f-label">Handover Notes</label><textarea class="f-ctrl" rows="5" id="handoverNoteArea"></textarea></div>
+              <button class="btn btn-primary w-full" onclick="toast('Handover submitted successfully!')">Submit Handover Report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// Authentication & Setup
+Session.guard('nurse');
+document.getElementById('sidebarUser').innerHTML = renderUser('nurse');
+document.getElementById('_hcrumb').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// Render Role Tag
+const rc = ROLE_COLORS.nurse;
+document.getElementById('roleTagContainer').innerHTML = `<div class="role-tag" style="background:${rc.bg};color:${rc.color};border-color:${rc.border}"><div style="width:7px;height:7px;border-radius:50%;background:${rc.color}"></div>Nurse</div>`;
+
+// Data Synchronization from shared.js
+const wardPatients = PATIENTS.filter(p => p.status === 'admitted' || p.status === 'critical');
+const criticalCount = PATIENTS.filter(p => p.status === 'critical').length;
+const doneTasks = NURSE_TASKS.filter(t => t.done).length;
+const pendingTasks = NURSE_TASKS.length - doneTasks;
+
+// Update Stats Row
+document.getElementById('stat-tasks-total').textContent = NURSE_TASKS.length;
+document.getElementById('stat-tasks-sub').innerHTML = `<span style="color:var(--green)">${doneTasks} done</span> · ${pendingTasks} pending`;
+document.getElementById('stat-patients-val').textContent = wardPatients.length;
+document.getElementById('stat-critical-val').textContent = criticalCount;
+document.getElementById('taskBadgeCount').textContent = pendingTasks;
+
+// 1. Urgent Tasks List (Top 3)
+const urgentArr = NURSE_TASKS.filter(t => t.priority === 'urgent');
+document.getElementById('urgentTaskBadge').textContent = `${urgentArr.length} Critical`;
+document.getElementById('urgentTaskList').innerHTML = urgentArr.slice(0,3).map(t => `
+  <div class="task-item">
+    <div class="task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}',this)">
+      <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke-linecap="round"/></svg>
+    </div>
+    <div style="flex:1">
+      <div class="task-text ${t.done?'done':''}">${t.task}</div>
+      <div class="task-meta">${t.patient} · ${t.room} · <span class="mono">${t.time}</span></div>
+    </div>
+    <span class="badge b-red">Urgent</span>
+  </div>`).join('');
+
+// 2. Full Tasks Page
+function renderFullTasks(filter = 'all') {
+    let list = NURSE_TASKS;
+    if(filter === 'urgent') list = list.filter(t => t.priority === 'urgent');
+    if(filter === 'pending') list = list.filter(t => !t.done);
+    if(filter === 'done') list = list.filter(t => t.done);
+
+    document.getElementById('fullTaskList').innerHTML = list.map(t => `
+      <div class="task-item">
+        <div class="task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}',this)">
+          <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke-linecap="round"/></svg>
+        </div>
+        <div style="flex:1">
+          <div class="task-text ${t.done?'done':''}">${t.task}</div>
+          <div class="task-meta">${t.patient} · Room <span class="mono">${t.room}</span> · Due: <span class="mono">${t.time}</span></div>
+        </div>
+        <span class="badge ${t.priority==='urgent'?'b-red':'b-dim'}">${t.priority}</span>
+      </div>`).join('');
+}
+renderFullTasks();
+
+// 3. Ward Patients Table
+document.getElementById('wardPatientsBody').innerHTML = wardPatients.map(p => `
+  <tr>
+    <td><div class="flex items-c gap-8"><div class="av av-xs ${p.av}">${p.i}</div><span class="bold">${p.name}</span></div></td>
+    <td class="mono">${p.room}</td>
+    <td>${p.dept}</td>
+    <td>${p.doctor}</td>
+    <td>${p.date}</td>
+    <td>${badge(p.status)}</td>
+    <td><button class="btn btn-ghost btn-sm" onclick="toast('Details for ${p.name}')">View</button></td>
+  </tr>`).join('');
+
+// 4. Quick Ward Body (Overview)
+document.getElementById('quickWardBody').innerHTML = wardPatients.slice(0,5).map(p => `
+    <tr><td class="bold">${p.name}</td><td class="mono">${p.room}</td><td>${badge(p.status)}</td></tr>
+`).join('');
+
+// 5. Vitals Monitor
+// Hardcoded sample vitals for ward patients
+const vitalsMap = {
+    'Fatima Nkosi': {temp:'101.2°', bp:'158/98', hr:'94', spo2:'94%'},
+    'Emmanuel Addo': {temp:'102.1°', bp:'90/60', hr:'105', spo2:'92%'},
+    'James Mensah': {temp:'98.6°', bp:'128/85', hr:'72', spo2:'98%'},
+    'Kweku Boateng': {temp:'98.2°', bp:'118/76', hr:'74', spo2:'99%'},
+    'Samuel Osei': {temp:'98.4°', bp:'120/78', hr:'68', spo2:'97%'},
+    'Ama Barimah': {temp:'98.8°', bp:'116/74', hr:'80', spo2:'99%'}
+};
+
+document.getElementById('vitalsGrid').innerHTML = wardPatients.map(p => {
+    const v = vitalsMap[p.name] || {temp:'98.6°', bp:'120/80', hr:'72', spo2:'98%'};
+    const isCrit = p.status === 'critical';
+    return `
+    <div class="card">
+      <div class="card-bd">
+        <div class="flex items-c justify-b mb-16">
+          <div class="flex items-c gap-10">
+            <div class="av av-sm ${p.av}">${p.i}</div>
+            <div><div class="bold" style="font-size:14px;color:var(--text)">${p.name}</div><div class="text-xs text-muted">Room <span class="mono">${p.room}</span></div></div>
+          </div>
+          ${badge(p.status)}
+        </div>
+        <div class="vitals">
+          <div class="vital-box"><div class="vital-val ${parseFloat(v.temp)>100?'v-bad':'v-ok'}">${v.temp}</div><div class="vital-unit">F</div><div class="vital-lbl">Temp</div></div>
+          <div class="vital-box"><div class="vital-val ${parseInt(v.bp)>140?'v-bad':'v-ok'}">${v.bp}</div><div class="vital-unit">mmHg</div><div class="vital-lbl">BP</div></div>
+          <div class="vital-box"><div class="vital-val ${parseInt(v.hr)>90?'v-warn':'v-ok'}">${v.hr}</div><div class="vital-unit">bpm</div><div class="vital-lbl">HR</div></div>
+          <div class="vital-box"><div class="vital-val ${parseInt(v.spo2)<95?'v-bad':'v-ok'}">${v.spo2}</div><div class="vital-unit">%</div><div class="vital-lbl">SpO₂</div></div>
+        </div>
+        <div class="flex gap-8 mt-12">
+          <button class="btn btn-ghost btn-sm" style="flex:1" onclick="toast('Updating...')">Update Vitals</button>
+          <button class="btn btn-sm" style="background:var(--rose-dim);color:var(--rose);border:1px solid rgba(255,152,212,.25)" onclick="toast('Doctor alerted!')">Alert Doctor</button>
+        </div>
+      </div>
+    </div>`;
+}).join('');
+
+// 6. Medication Administration
+document.getElementById('medicationBody').innerHTML = PRESCRIPTIONS.filter(rx => rx.status === 'active').map(rx => {
+    const p = PATIENTS.find(pt => pt.id === rx.pid);
+    return `
+    <tr>
+      <td class="bold">${rx.patient}</td>
+      <td class="mono">${p?.room || '—'}</td>
+      <td>${rx.med}</td>
+      <td>${rx.dose}</td>
+      <td class="mono" style="color:var(--amber)">12:00 PM</td>
+      <td>${rx.doctor}</td>
+      <td><span class="badge b-amber">Pending</span></td>
+      <td><button class="btn btn-primary btn-sm" onclick="toast('Medication administered!')">Administer</button></td>
+    </tr>`;
+}).join('');
+
+// 7. Room Map Generator
+const statuses=['occ','occ','free','occ','maint','free','occ','free','free','occ','free','free','occ','occ','free','maint','occ','free','free','free','occ','free','occ','free'];
+const cls={occ:'rm-occ',free:'rm-free',maint:'rm-maint'};
+const lbl={occ:'Occupied',free:'Available',maint:'Maint.'};
+document.getElementById('roomGrid').innerHTML = statuses.map((s,i)=>`
+  <div class="room-cell ${cls[s]}" onclick="toast('Room A-${101+i} · ${lbl[s]}')">
+    <div class="room-num">A-${101+i}</div>
+    <div style="font-size:9px;margin-top:2px">${lbl[s]}</div>
+  </div>`).join('');
+
+// Handover Note Pre-fill
+document.getElementById('handoverNoteArea').value = wardPatients.map(p => `- ${p.name} (${p.room}): ${p.status === 'critical' ? 'Elevated monitoring required.' : 'Stable condition.'}`).join('\n');
+
+function toggleTask(id, el) {
+    el.classList.toggle('done');
+    toast(el.classList.contains('done') ? 'Task completed' : 'Task unmarked');
+}
+</script>
+</body>
+</html>

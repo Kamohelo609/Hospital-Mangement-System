@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore — Patient Portal</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.health-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:20px;transition:border-color .2s,transform .2s;
+}
+.health-card:hover{border-color:rgba(52,211,153,.25);transform:translateY(-2px)}
+.appt-upcoming{
+  display:flex;align-items:center;gap:14px;padding:16px;
+  border-radius:12px;border:1px solid var(--border);
+  background:var(--panel);margin-bottom:10px;
+  transition:border-color .2s;
+}
+.appt-upcoming:hover{border-color:var(--border2)}
+.appt-date-box{
+  width:48px;height:52px;border-radius:10px;
+  background:var(--teal-dim);border:1px solid rgba(0,212,200,.2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.appt-day{font-size:18px;font-weight:700;color:var(--teal);line-height:1;font-family:var(--ff-d)}
+.appt-mon{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-top:2px}
+.rx-card{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 18px;border-radius:12px;border:1px solid var(--border);
+  background:var(--panel);margin-bottom:10px;transition:border-color .2s;
+}
+.rx-card:hover{border-color:rgba(0,212,200,.2)}
+.pill-icon{
+  width:40px;height:40px;border-radius:10px;background:var(--teal-dim);
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+}
+.timeline-appt{display:flex;gap:16px;margin-bottom:16px;position:relative}
+.timeline-appt::before{
+  content:'';position:absolute;left:17px;top:36px;bottom:-16px;
+  width:1px;background:var(--border);
+}
+.timeline-appt:last-child::before{display:none}
+.t-icon{
+  width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;border:2px solid;
+}
+.profile-hero{
+  background:linear-gradient(135deg,rgba(0,212,200,.1),rgba(99,189,255,.05));
+  border:1px solid var(--border2);border-radius:20px;padding:32px;
+  position:relative;overflow:hidden;margin-bottom:24px;
+}
+.profile-hero::before{
+  content:'';position:absolute;right:-60px;top:-60px;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,212,200,.12),transparent 70%);
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="s-mark"><svg viewBox="0 0 24 24"><path d="M12 2C7 2 4 6 4 10c0 5.5 8 12 8 12s8-6.5 8-12c0-4-3-8-8-8z"/><circle cx="12" cy="10" r="3" fill="rgba(255,255,255,.6)"/></svg></div>
+    <div><div class="s-name">MediCore</div><div class="s-sub">Patient Portal</div></div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section">My Health</div>
+    <div class="nav-item active" onclick="navigate('overview',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>My Overview</span>
+    </div>
+    <div class="nav-item" onclick="navigate('appointments',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Appointments</span>
+    </div>
+    <div class="nav-item" onclick="navigate('prescriptions',this)">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M11 13h2m0 0h2m-2 0v2m0-2v-2"/></svg>
+      <span>Prescriptions</span>
+    </div>
+    <div class="nav-item" onclick="navigate('lab-results',this)">
+      <svg viewBox="0 0 24 24"><path d="M9 3v11l-5 7h16l-5-7V3"/><path d="M6 3h12"/></svg>
+      <span>Lab Results</span>
+    </div>
+    <div class="nav-section">Account</div>
+    <div class="nav-item" onclick="navigate('billing',this)">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      <span>Billing</span>
+    </div>
+    <div class="nav-item" onclick="navigate('vitals',this)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>My Vitals</span>
+    </div>
+    <div class="nav-item" onclick="navigate('profile',this)">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>My Profile</span>
+    </div>
+  </div>
+  <div class="sidebar-footer" id="sidebarUser"></div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="header">
+    <div>
+      <div class="h-title" id="_htitle">My Overview</div>
+      <div class="h-crumb" id="_hcrumb"></div>
+    </div>
+    <div class="h-right">
+      <div class="h-btn" onclick="toast('1 new message from Dr. Asante')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke-linecap="round"/></svg>
+        <div class="h-dot"></div>
+      </div>
+      <div class="role-tag" style="background:var(--green-dim);color:var(--green);border-color:rgba(52,211,153,.3)">
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--green)"></div>Patient
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══ OVERVIEW ══ -->
+    <div class="page active" id="pg-overview">
+
+      <!-- Welcome Hero -->
+      <div style="background:linear-gradient(135deg,rgba(0,212,200,.1),rgba(99,189,255,.06));border:1px solid var(--border2);border-radius:20px;padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden">
+        <div style="position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,212,200,.1),transparent 70%);pointer-events:none"></div>
+        <div class="flex items-c gap-16">
+          <div class="av av-lg av-green">JM</div>
+          <div style="flex:1">
+            <div style="font-size:11px;color:var(--teal);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Welcome back</div>
+            <div style="font-size:22px;font-weight:700;color:var(--text);font-family:var(--ff-d)">James Mensah</div>
+            <div class="text-sm text-muted mt-4">Patient ID: <span class="mono">P-00142</span> · Admitted: May 5, 2026 · Ward A-101</div>
+          </div>
+          <div style="text-align:right">
+            <div class="text-xs text-muted mb-4">Current Status</div>
+            <span class="badge b-teal" style="font-size:13px;padding:6px 14px">Admitted</span>
+            <div class="text-xs text-muted mt-8">Dr. Kwame Asante</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick stats -->
+      <div class="stats-row cols-4">
+        <div class="stat-card">
+          <div class="s-icon" style="background:var(--teal-dim);color:var(--teal)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <div><div class="s-lbl">Next Appointment</div><div class="s-val" style="font-size:18px">May 12</div><div class="s-sub" style="color:var(--teal)">10:00 AM · Dr. Asante</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="s-icon" style="background:var(--green-dim);color:var(--green)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M11 13h2m0 0h2m-2 0v2m0-2v-2"/></svg></div>
+          <div><div class="s-lbl">Active Prescriptions</div><div class="s-val">2</div><div class="s-sub" style="color:var(--green)">Amoxicillin + Paracetamol</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="s-icon" style="background:var(--blue-dim);color:var(--blue)"><svg viewBox="0 0 24 24"><path d="M9 3v11l-5 7h16l-5-7V3"/><path d="M6 3h12"/></svg></div>
+          <div><div class="s-lbl">Lab Tests</div><div class="s-val">2</div><div class="s-sub" style="color:var(--blue)">Blood Panel · Urinalysis</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="s-icon" style="background:var(--amber-dim);color:var(--amber)"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+          <div><div class="s-lbl">Outstanding Bill</div><div class="s-val">$2,025</div><div class="s-sub" style="color:var(--red)">INV-2847 · Unpaid</div></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <!-- Upcoming appointments -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">Upcoming Appointments</div>
+            <button class="btn btn-primary btn-sm" onclick="navigate('appointments',document.querySelector('[onclick*=appointments]'))">View All</button>
+          </div>
+          <div class="card-bd" style="padding-top:14px">
+            <div class="appt-upcoming">
+              <div class="appt-date-box"><div class="appt-day">8</div><div class="appt-mon">May</div></div>
+              <div style="flex:1">
+                <div class="bold" style="font-size:14px;color:var(--text)">Follow-up Visit</div>
+                <div class="text-sm text-muted mt-4">Dr. Kwame Asante · Internal Medicine</div>
+                <div class="text-xs text-muted mt-4"><span class="mono">09:00 AM</span> · Ward A, Room 101</div>
+              </div>
+              <span class="badge b-teal">Today</span>
+            </div>
+            <div class="appt-upcoming">
+              <div class="appt-date-box" style="background:var(--blue-dim);border-color:rgba(99,189,255,.2)"><div class="appt-day" style="color:var(--blue)">12</div><div class="appt-mon">May</div></div>
+              <div style="flex:1">
+                <div class="bold" style="font-size:14px;color:var(--text)">Discharge Assessment</div>
+                <div class="text-sm text-muted mt-4">Dr. Kwame Asante · Internal Medicine</div>
+                <div class="text-xs text-muted mt-4"><span class="mono">10:00 AM</span> · Consultation Room 3</div>
+              </div>
+              <span class="badge b-blue">Upcoming</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Current medications -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">Current Medications</div>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('prescriptions',document.querySelector('[onclick*=prescriptions]'))">Full List</button>
+          </div>
+          <div class="card-bd" style="padding-top:14px">
+            <div class="rx-card">
+              <div class="pill-icon">💊</div>
+              <div style="flex:1">
+                <div class="bold" style="font-size:14px;color:var(--text)">Amoxicillin 500mg</div>
+                <div class="text-sm text-muted mt-4">3× daily for 7 days · Take with food</div>
+                <div class="text-xs mt-8">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span class="text-muted">Progress:</span>
+                    <div class="prog" style="flex:1"><div class="prog-fill" style="width:57%;background:var(--teal)"></div></div>
+                    <span style="color:var(--teal);font-weight:600">4/7 days</span>
+                  </div>
+                </div>
+              </div>
+              <span class="badge b-teal">Active</span>
+            </div>
+            <div class="rx-card">
+              <div class="pill-icon">💊</div>
+              <div style="flex:1">
+                <div class="bold" style="font-size:14px;color:var(--text)">Paracetamol 1g</div>
+                <div class="text-sm text-muted mt-4">4× daily for 5 days · For fever/pain</div>
+                <div class="text-xs mt-8">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span class="text-muted">Progress:</span>
+                    <div class="prog" style="flex:1"><div class="prog-fill" style="width:100%;background:var(--green)"></div></div>
+                    <span style="color:var(--green);font-weight:600">Done</span>
+                  </div>
+                </div>
+              </div>
+              <span class="badge b-green">Completed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vitals + Activity -->
+      <div class="g2 mt-20">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Latest Vitals</div><span class="text-xs text-muted">Recorded today, 09:30 AM</span></div>
+          <div class="card-bd">
+            <div class="vitals">
+              <div class="vital-box"><div class="vital-val v-ok">98.6°</div><div class="vital-unit">F</div><div class="vital-lbl">Temperature</div></div>
+              <div class="vital-box"><div class="vital-val v-ok">72</div><div class="vital-unit">bpm</div><div class="vital-lbl">Heart Rate</div></div>
+              <div class="vital-box"><div class="vital-val v-warn">128/85</div><div class="vital-unit">mmHg</div><div class="vital-lbl">Blood Pressure</div></div>
+              <div class="vital-box"><div class="vital-val v-ok">98</div><div class="vital-unit">%</div><div class="vital-lbl">SpO₂</div></div>
+            </div>
+            <div class="divider"></div>
+            <div class="flex items-c gap-8 text-sm">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--amber)"></div>
+              <span class="text-2">Blood pressure slightly elevated — being monitored by Dr. Asante</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">My Health Timeline</div></div>
+          <div class="card-bd" style="padding-top:14px">
+            <div class="timeline-appt">
+              <div class="t-icon" style="background:var(--green-dim);border-color:rgba(52,211,153,.3);color:var(--green)">
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M20 6L9 17l-5-5" stroke-linecap="round"/></svg>
+              </div>
+              <div><div class="bold text-sm" style="color:var(--text)">Blood Panel results returned — Normal</div><div class="text-xs text-muted mt-4">May 8, 2026 · Dr. Asante</div></div>
+            </div>
+            <div class="timeline-appt">
+              <div class="t-icon" style="background:var(--teal-dim);border-color:rgba(0,212,200,.3);color:var(--teal)">
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+              </div>
+              <div><div class="bold text-sm" style="color:var(--text)">Amoxicillin 500mg prescribed</div><div class="text-xs text-muted mt-4">May 8, 2026 · Dr. Asante</div></div>
+            </div>
+            <div class="timeline-appt">
+              <div class="t-icon" style="background:var(--blue-dim);border-color:rgba(99,189,255,.3);color:var(--blue)">
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M9 3v11l-5 7h16l-5-7V3"/><path d="M6 3h12"/></svg>
+              </div>
+              <div><div class="bold text-sm" style="color:var(--text)">Blood Panel & Urinalysis ordered</div><div class="text-xs text-muted mt-4">May 6, 2026 · Dr. Asante</div></div>
+            </div>
+            <div class="timeline-appt">
+              <div class="t-icon" style="background:var(--amber-dim);border-color:rgba(251,191,36,.3);color:var(--amber)">
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+              </div>
+              <div><div class="bold text-sm" style="color:var(--text)">Admitted to Ward A-101</div><div class="text-xs text-muted mt-4">May 5, 2026 · Admissions</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /overview -->
+
+    <!-- ══ APPOINTMENTS ══ -->
+    <div class="page" id="pg-appointments">
+      <div class="flex items-c justify-b mb-20">
+        <div class="pills" style="margin-bottom:0">
+          <button class="pill on" onclick="setPill(this)">All</button>
+          <button class="pill" onclick="setPill(this)">Upcoming</button>
+          <button class="pill" onclick="setPill(this)">Completed</button>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="toast('Contact reception to book an appointment')">+ Request Appointment</button>
+      </div>
+      <div class="card card-bd-0">
+        <div class="tbl"><table>
+          <thead><tr><th>Date & Time</th><th>Doctor</th><th>Department</th><th>Type</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody id="ptApptBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══ PRESCRIPTIONS ══ -->
+    <div class="page" id="pg-prescriptions">
+      <div class="flex items-c justify-b mb-20">
+        <div style="font-size:15px;font-weight:600;color:var(--text)">My Prescriptions</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px" id="ptRxList"></div>
+    </div>
+
+    <!-- ══ LAB RESULTS ══ -->
+    <div class="page" id="pg-lab-results">
+      <div class="flex items-c justify-b mb-20">
+        <div style="font-size:15px;font-weight:600;color:var(--text)">My Lab Results</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px" id="ptLabList"></div>
+    </div>
+
+    <!-- ══ BILLING ══ -->
+    <div class="page" id="pg-billing">
+      <div class="g2">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px">My Invoices</div>
+          <div class="card card-bd-0">
+            <div class="tbl"><table>
+              <thead><tr><th>Invoice</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="mono text-xs text-muted">INV-2847</td>
+                  <td class="bold" style="color:var(--text)">$2,025.00</td>
+                  <td><span class="badge b-red">Unpaid</span></td>
+                  <td class="text-muted text-xs">May 8, 2026</td>
+                  <td><button class="btn btn-primary btn-sm" onclick="toast('Opening payment portal...')">Pay Now</button></td>
+                </tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-hd"><div class="card-title">Payment Summary</div></div>
+            <div class="card-bd">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div class="flex items-c justify-b text-sm"><span class="text-2">Total Billed</span><span class="bold">$2,025.00</span></div>
+                <div class="flex items-c justify-b text-sm"><span class="text-2">Paid</span><span class="bold" style="color:var(--green)">$0.00</span></div>
+                <div class="divider" style="margin:6px 0"></div>
+                <div class="flex items-c justify-b"><span class="bold" style="font-size:15px">Outstanding</span><span class="bold" style="font-size:18px;color:var(--red)">$2,025.00</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px">Invoice Detail</div>
+          <div class="card">
+            <div class="card-bd">
+              <div class="flex items-c justify-b mb-16">
+                <div><div style="font-size:22px;font-weight:700;color:var(--teal);font-family:var(--ff-d)">MEDICORE</div><div class="text-xs text-muted">Hospital Management System</div></div>
+                <div style="text-align:right"><div class="bold" style="font-size:13px">INV-2847</div><div class="text-xs text-muted">May 8, 2026</div></div>
+              </div>
+              <div class="divider"></div>
+              <div class="mb-16">
+                <div class="text-xs text-muted">Patient</div>
+                <div class="bold" style="font-size:15px">James Mensah</div>
+                <div class="text-xs text-muted">P-00142 · Internal Medicine · Dr. Asante</div>
+              </div>
+              <div style="border-bottom:1px solid var(--border);padding:9px 0;display:flex;justify-content:space-between;font-size:13px"><span class="text-2">Consultation</span><span>$150.00</span></div>
+              <div style="border-bottom:1px solid var(--border);padding:9px 0;display:flex;justify-content:space-between;font-size:13px"><span class="text-2">Lab Tests</span><span>$320.00</span></div>
+              <div style="border-bottom:1px solid var(--border);padding:9px 0;display:flex;justify-content:space-between;font-size:13px"><span class="text-2">Ward Charges (3 nights)</span><span>$900.00</span></div>
+              <div style="border-bottom:1px solid var(--border);padding:9px 0;display:flex;justify-content:space-between;font-size:13px"><span class="text-2">Medications</span><span>$430.00</span></div>
+              <div style="padding:9px 0;display:flex;justify-content:space-between;font-size:13px"><span class="text-2">Nursing Care</span><span>$225.00</span></div>
+              <div class="divider"></div>
+              <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700"><span>Total Due</span><span style="color:var(--teal)">$2,025.00</span></div>
+              <div style="display:flex;gap:8px;margin-top:16px">
+                <button class="btn btn-primary" style="flex:1" onclick="toast('Redirecting to payment portal...')">Pay Online</button>
+                <button class="btn btn-ghost" onclick="toast('Invoice downloaded')">Download PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ VITALS ══ -->
+    <div class="page" id="pg-vitals">
+      <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:20px">My Vitals History</div>
+      <div class="card mb-20">
+        <div class="card-hd"><div class="card-title">Current Readings</div><span class="text-xs text-muted">May 8, 2026 — 09:30 AM</span></div>
+        <div class="card-bd">
+          <div class="vitals">
+            <div class="vital-box"><div class="vital-val v-ok">98.6°</div><div class="vital-unit">F</div><div class="vital-lbl">Temperature</div></div>
+            <div class="vital-box"><div class="vital-val v-ok">72</div><div class="vital-unit">bpm</div><div class="vital-lbl">Heart Rate</div></div>
+            <div class="vital-box"><div class="vital-val v-warn">128/85</div><div class="vital-unit">mmHg</div><div class="vital-lbl">Blood Pressure</div></div>
+            <div class="vital-box"><div class="vital-val v-ok">98</div><div class="vital-unit">%</div><div class="vital-lbl">SpO₂</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-bd-0">
+        <div class="card-hd"><div class="card-title">Vitals Log</div></div>
+        <div class="tbl"><table>
+          <thead><tr><th>Date & Time</th><th>Temp (°F)</th><th>Heart Rate</th><th>Blood Pressure</th><th>SpO₂</th><th>Recorded By</th></tr></thead>
+          <tbody>
+            <tr><td class="mono text-sm">May 8 · 09:30 AM</td><td class="mono">98.6°</td><td class="mono">72 bpm</td><td class="mono" style="color:var(--amber)">128/85</td><td class="mono">98%</td><td>Nurse Abena</td></tr>
+            <tr><td class="mono text-sm">May 7 · 06:00 PM</td><td class="mono">99.1°</td><td class="mono">76 bpm</td><td class="mono" style="color:var(--amber)">132/88</td><td class="mono">97%</td><td>Nurse Kofi</td></tr>
+            <tr><td class="mono text-sm">May 7 · 08:00 AM</td><td class="mono" style="color:var(--amber)">100.2°</td><td class="mono">82 bpm</td><td class="mono" style="color:var(--red)">140/92</td><td class="mono">96%</td><td>Nurse Abena</td></tr>
+            <tr><td class="mono text-sm">May 6 · 06:00 PM</td><td class="mono">99.8°</td><td class="mono">78 bpm</td><td class="mono" style="color:var(--amber)">135/90</td><td class="mono">97%</td><td>Nurse Kofi</td></tr>
+            <tr><td class="mono text-sm">May 5 · 03:00 PM</td><td class="mono" style="color:var(--red)">101.4°</td><td class="mono" style="color:var(--amber)">88 bpm</td><td class="mono" style="color:var(--red)">148/96</td><td class="mono" style="color:var(--amber)">95%</td><td>Nurse Abena</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══ PROFILE ══ -->
+    <div class="page" id="pg-profile">
+      <div class="g2">
+        <div>
+          <div class="profile-hero">
+            <div class="flex items-c gap-16 mb-20" style="position:relative;z-index:1">
+              <div class="av av-xl av-green">JM</div>
+              <div>
+                <div style="font-size:24px;font-weight:700;color:var(--text);font-family:var(--ff-d)">James Mensah</div>
+                <div class="text-sm text-muted mt-4">Patient · <span class="mono">P-00142</span></div>
+                <div class="mt-8 flex gap-8 items-c">
+                  <span class="badge b-teal">Admitted</span>
+                  <span class="badge b-dim">Internal Medicine</span>
+                </div>
+              </div>
+            </div>
+            <div style="position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+              <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)">
+                <div style="font-size:20px;font-weight:700;color:var(--teal)">O+</div>
+                <div class="text-xs text-muted mt-4">Blood Group</div>
+              </div>
+              <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)">
+                <div style="font-size:20px;font-weight:700;color:var(--blue)">34</div>
+                <div class="text-xs text-muted mt-4">Age</div>
+              </div>
+              <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)">
+                <div style="font-size:20px;font-weight:700;color:var(--green)">M</div>
+                <div class="text-xs text-muted mt-4">Gender</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Personal Details</div><button class="btn btn-ghost btn-sm" onclick="toast('Edit profile form opened')">Edit</button></div>
+            <div class="card-bd">
+              <div class="fg fg-2 text-sm" style="gap:14px">
+                <div><div class="text-xs text-muted mb-4">Date of Birth</div><div class="bold">March 14, 1992</div></div>
+                <div><div class="text-xs text-muted mb-4">Nationality</div><div class="bold">Ghanaian</div></div>
+                <div><div class="text-xs text-muted mb-4">Phone</div><div class="bold">0244-500142</div></div>
+                <div><div class="text-xs text-muted mb-4">Email</div><div class="bold">j.mensah@gmail.com</div></div>
+                <div style="grid-column:1/-1"><div class="text-xs text-muted mb-4">Address</div><div class="bold">14 Ring Road, East Legon, Accra</div></div>
+                <div style="grid-column:1/-1"><div class="text-xs text-muted mb-4">Emergency Contact</div><div class="bold">Abena Mensah (Sister) · 0244-111222</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card mb-16">
+            <div class="card-hd"><div class="card-title">Medical Information</div></div>
+            <div class="card-bd">
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <div><div class="text-xs text-muted mb-4">Primary Diagnosis</div><div class="bold">Bacterial infection — upper respiratory tract</div></div>
+                <div class="divider" style="margin:0"></div>
+                <div><div class="text-xs text-muted mb-4">Allergies</div><div class="bold" style="color:var(--amber)">Penicillin (mild reaction)</div></div>
+                <div class="divider" style="margin:0"></div>
+                <div><div class="text-xs text-muted mb-4">Pre-existing Conditions</div><div class="bold">Hypertension (mild, controlled)</div></div>
+                <div class="divider" style="margin:0"></div>
+                <div><div class="text-xs text-muted mb-4">Assigned Doctor</div><div class="bold">Dr. Kwame Asante</div><div class="text-xs text-muted mt-4">Internal Medicine · 0302-100002</div></div>
+                <div class="divider" style="margin:0"></div>
+                <div><div class="text-xs text-muted mb-4">Ward & Room</div><div class="bold mono">Ward A · Room A-101</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Message Doctor</div></div>
+            <div class="card-bd">
+              <div class="form-group mb-12">
+                <label class="f-label">Message to Dr. Asante</label>
+                <textarea class="f-ctrl" rows="4" placeholder="Ask a question, report a symptom change, or request information..."></textarea>
+              </div>
+              <button class="btn btn-primary w-full" onclick="toast('Message sent to Dr. Asante!')">Send Message</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script src="shared.js"></script>
+<script>
+Session.guard('patient');
+document.getElementById('sidebarUser').innerHTML = renderUser('patient');
+document.getElementById('_hcrumb').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+const myAppts = APPOINTMENTS.filter(a=>a.pid==='P-00142');
+const myRx    = PRESCRIPTIONS.filter(r=>r.pid==='P-00142');
+const myLab   = LAB.filter(l=>l.pid==='P-00142');
+
+// Appointments table
+document.getElementById('ptApptBody').innerHTML = myAppts.map(a=>`
+  <tr>
+    <td class="mono text-sm">${a.date} · ${a.time}</td>
+    <td class="bold">${a.doctor}</td>
+    <td>${a.dept}</td>
+    <td>${a.type}</td>
+    <td>${badge(a.status)}</td>
+    <td class="text-xs text-muted">${a.notes}</td>
+  </tr>`).join('');
+
+// Prescriptions list
+document.getElementById('ptRxList').innerHTML = myRx.map(r=>{
+  const isActive = r.status==='active';
+  const pct = isActive ? Math.round((r.days-2)/r.days*100) : 100;
+  return`<div class="card">
+    <div class="card-bd">
+      <div class="flex items-c gap-12">
+        <div class="pill-icon">💊</div>
+        <div style="flex:1">
+          <div class="flex items-c justify-b mb-4">
+            <div class="bold" style="font-size:15px;color:var(--text)">${r.med}</div>
+            ${badge(r.status)}
+          </div>
+          <div class="text-sm text-muted">${r.dose} · ${r.days}-day course · ${r.notes}</div>
+          <div class="text-xs text-muted mt-4">Prescribed by ${r.doctor} · ${r.date}</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+            <div class="prog" style="flex:1"><div class="prog-fill" style="width:${pct}%;background:${isActive?'var(--teal)':'var(--green)'}"></div></div>
+            <span class="text-xs" style="color:${isActive?'var(--teal)':'var(--green)'};white-space:nowrap;font-weight:600">${isActive?`Day ${r.days-2}/${r.days}`:'Completed'}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`}).join('');
+
+// Lab results list
+const resultStyle={Normal:'color:var(--green)',Abnormal:'color:var(--red)',Fracture:'color:var(--amber)'};
+document.getElementById('ptLabList').innerHTML = myLab.map(l=>`
+  <div class="card">
+    <div class="card-bd">
+      <div class="flex items-c gap-12">
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--blue-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:var(--blue);fill:none;stroke-width:1.7"><path d="M9 3v11l-5 7h16l-5-7V3"/><path d="M6 3h12"/></svg>
+        </div>
+        <div style="flex:1">
+          <div class="flex items-c justify-b mb-4">
+            <div class="bold" style="font-size:15px;color:var(--text)">${l.type}</div>
+            ${badge(l.status)}
+          </div>
+          <div class="text-sm text-muted">Ordered by ${l.by} · ${l.date}</div>
+          <div class="flex items-c gap-10 mt-8">
+            <span class="text-xs text-muted">Result:</span>
+            <span class="bold text-sm" style="${resultStyle[l.result]||'color:var(--text3)'}">${l.result==='—'?'Pending...' : l.result}</span>
+            ${l.result!=='—'?`<span class="badge ${l.result==='Normal'?'b-green':l.result==='Abnormal'?'b-red':'b-amber'}">${l.result}</span>`:''}
+          </div>
+        </div>
+        ${l.result!=='—'?`<button class="btn btn-ghost btn-sm" onclick="toast('Downloading ${l.type} report...')">Download</button>`:''}
+      </div>
+    </div>
+  </div>`).join('');
+</script>
+</body>
+</html>
